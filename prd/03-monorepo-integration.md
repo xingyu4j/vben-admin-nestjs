@@ -33,47 +33,47 @@ catalog:
   # ... 已有内容保持不变 ...
 
   # ===== 新增：后端 NestJS 核心 =====
-  '@nestjs/common': ^10.4.0
-  '@nestjs/core': ^10.4.0
-  '@nestjs/platform-express': ^10.4.0
-  '@nestjs/jwt': ^10.2.0
-  '@nestjs/passport': ^10.0.0
-  '@nestjs/swagger': ^7.4.0
-  '@nestjs/config': ^3.3.0
-  '@nestjs/schedule': ^4.1.0
-  '@nestjs/terminus': ^10.2.0
-  '@nestjs/cache-manager': ^2.3.0
+  '@nestjs/common': ^11.1.24
+  '@nestjs/core': ^11.1.24
+  '@nestjs/platform-express': ^11.1.24
+  '@nestjs/jwt': ^11.0.2
+  '@nestjs/passport': ^11.0.5
+  '@nestjs/swagger': ^11.4.4
+  '@nestjs/config': ^4.0.4
+  '@nestjs/schedule': ^6.1.3
+  '@nestjs/terminus': ^11.1.1
+  '@nestjs/cache-manager': ^3.1.2
 
   # ===== 新增：后端 ORM =====
-  '@mikro-orm/core': ^6.4.0
-  '@mikro-orm/nestjs': ^6.1.0
-  '@mikro-orm/mysql': ^6.4.0
+  '@mikro-orm/core': ^7.1.3
+  '@mikro-orm/nestjs': ^7.0.2
+  '@mikro-orm/mysql': ^7.1.3
 
   # ===== 新增：后端认证/安全 =====
   passport: ^0.7.0
-  passport-jwt: ^4.0.0
-  bcrypt: ^5.1.0
+  passport-jwt: ^4.0.1
+  bcrypt: ^6.0.0
 
   # ===== 新增：后端基础设施 =====
-  ioredis: ^5.4.0
-  nestjs-pino: ^4.1.0
-  pino: ^9.6.0
-  pino-pretty: ^13.0.0
+  ioredis: ^5.11.0
+  nestjs-pino: ^4.6.1
+  pino: ^10.3.1
+  pino-pretty: ^13.1.3
 
   # ===== 新增：后端工具 =====
-  class-validator: ^0.14.0
-  class-transformer: ^0.5.0
-  reflect-metadata: ^0.2.0
-  rxjs: ^7.8.0
+  class-validator: ^0.15.1
+  class-transformer: ^0.5.1
+  reflect-metadata: ^0.2.2
+  rxjs: ^7.8.2
 
   # ===== 新增：后端类型 =====
-  '@types/passport-jwt': ^4.0.0
-  '@types/bcrypt': ^5.0.0
-  '@types/multer': ^1.4.0
+  '@types/passport-jwt': ^4.0.1
+  '@types/bcrypt': ^6.0.0
+  '@types/multer': ^2.1.0
 
   # ===== 新增：NestJS CLI =====
-  '@nestjs/cli': ^10.4.0
-  '@nestjs/schematics': ^10.2.0
+  '@nestjs/cli': ^11.0.21
+  '@nestjs/schematics': ^11.1.0
 ```
 
 ## 3. turbo.json 变更
