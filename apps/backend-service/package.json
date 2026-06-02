@@ -20,12 +20,14 @@
     "@vben/server-types": "workspace:*",
     "class-transformer": "catalog:",
     "class-validator": "catalog:",
+    "cookie-parser": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:"
   },
   "devDependencies": {
     "@nestjs/cli": "catalog:",
     "@nestjs/schematics": "catalog:",
+    "@types/cookie-parser": "catalog:",
     "@types/express": "catalog:",
     "@types/multer": "catalog:",
     "tsc-alias": "catalog:",

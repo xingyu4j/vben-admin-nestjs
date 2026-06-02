@@ -110,6 +110,7 @@ catalog:
   '@tsdown/css': ^0.22.0
   '@types/archiver': ^7.0.0
   '@types/bcrypt': ^6.0.0
+  '@types/cookie-parser': ^1.4.10
   '@types/express': ^5.0.0
   '@types/html-minifier-terser': ^7.0.2
   '@types/json-bigint': ^1.0.4
@@ -150,6 +151,7 @@ catalog:
   clsx: ^2.1.1
   commitlint-plugin-function-rules: ^5.0.1
   consola: ^3.4.2
+  cookie-parser: ^1.4.7
   cross-env: ^10.1.0
   cspell: ^10.0.0
   cz-git: ^1.13.1

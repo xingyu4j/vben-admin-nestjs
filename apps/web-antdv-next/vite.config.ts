@@ -8,10 +8,12 @@ export default defineConfig(async () => {
         proxy: {
           '/api': {
             changeOrigin: true,
-            rewrite: (path) => path.replace(/^\/api/, ''),
-            // mock代理目标地址
-            target: 'http://localhost:5320/api',
+            // NestJS 后端地址（后端已带 /api 全局前缀，故不 rewrite）
+            target: 'http://localhost:3000',
             ws: true,
+            // mock 模式（backend-mock）时改用：
+            // rewrite: (path) => path.replace(/^\/api/, ''),
+            // target: 'http://localhost:5320/api',
           },
         },
       },
