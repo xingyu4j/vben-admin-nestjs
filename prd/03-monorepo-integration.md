@@ -1,8 +1,8 @@
 # Monorepo 集成配置
 
-> 将 NestJS 后端集成到 vben-admin-nestjs monorepo 的具体配置变更。
+> 所有依赖版本统一在 pnpm-workspace.yaml 的 `catalog:` 中管理，子包通过 `catalog:` 引用。
 
-## 1. pnpm-workspace.yaml 变更
+## 1. pnpm-workspace.yaml — packages 变更
 
 ```yaml
 packages:
@@ -15,17 +15,68 @@ packages:
   - packages/@core/*
   - packages/effects/*
   - packages/business/*
-  - libs/@core/* # ← 新增：后端内部核心
-  - libs/* # ← 新增：后端公共服务
+  - libs/@core/* # ← 新增
+  - libs/* # ← 新增
   - apps/*
   - scripts/*
   - docs
   - playground
 ```
 
-## 2. turbo.json 变更
+## 2. pnpm-workspace.yaml — catalog 新增后端依赖
 
-在 `tasks` 中新增：
+在现有 `catalog:` 段落中追加以下内容：
+
+```yaml
+catalog:
+  # ===== 现有前端依赖（不动） =====
+  # ... 已有内容保持不变 ...
+
+  # ===== 新增：后端 NestJS 核心 =====
+  '@nestjs/common': ^10.4.0
+  '@nestjs/core': ^10.4.0
+  '@nestjs/platform-express': ^10.4.0
+  '@nestjs/jwt': ^10.2.0
+  '@nestjs/passport': ^10.0.0
+  '@nestjs/swagger': ^7.4.0
+  '@nestjs/config': ^3.3.0
+  '@nestjs/schedule': ^4.1.0
+  '@nestjs/terminus': ^10.2.0
+  '@nestjs/cache-manager': ^2.3.0
+
+  # ===== 新增：后端 ORM =====
+  '@mikro-orm/core': ^6.4.0
+  '@mikro-orm/nestjs': ^6.1.0
+  '@mikro-orm/mysql': ^6.4.0
+
+  # ===== 新增：后端认证/安全 =====
+  passport: ^0.7.0
+  passport-jwt: ^4.0.0
+  bcrypt: ^5.1.0
+
+  # ===== 新增：后端基础设施 =====
+  ioredis: ^5.4.0
+  nestjs-pino: ^4.1.0
+  pino: ^9.6.0
+  pino-pretty: ^13.0.0
+
+  # ===== 新增：后端工具 =====
+  class-validator: ^0.14.0
+  class-transformer: ^0.5.0
+  reflect-metadata: ^0.2.0
+  rxjs: ^7.8.0
+
+  # ===== 新增：后端类型 =====
+  '@types/passport-jwt': ^4.0.0
+  '@types/bcrypt': ^5.0.0
+  '@types/multer': ^1.4.0
+
+  # ===== 新增：NestJS CLI =====
+  '@nestjs/cli': ^10.4.0
+  '@nestjs/schematics': ^10.2.0
+```
+
+## 3. turbo.json 变更
 
 ```json
 {
@@ -62,7 +113,7 @@ packages:
 }
 ```
 
-## 3. package.json scripts 变更
+## 4. package.json scripts 变更
 
 ```json
 {
@@ -74,7 +125,7 @@ packages:
 }
 ```
 
-## 4. .gitignore 变更
+## 5. .gitignore 变更
 
 ```gitignore
 # NestJS
@@ -84,7 +135,7 @@ libs/*/dist/
 libs/@core/*/dist/
 ```
 
-## 5. apps/backend-service/.env
+## 6. apps/backend-service/.env
 
 ```env
 # Database
@@ -98,63 +149,82 @@ DB_DEBUG=false
 # Redis
 REDIS_HOST=localhost
 REDIS_PORT=6379
-REDIS_PASSWORD=
-
-# JWT
-JWT_SECRET=shuduo-secret-change-me
-JWT_EXPIRES_IN=7200s
-
+REDIS_PASSWORD=*** JWT
+JWT_SECRET=shuduo...n
 # App
 PORT=3000
 ```
 
-## 6. 前端 Vite Proxy 配置
+## 7. 前端 Vite Proxy
 
 ```typescript
 // apps/web-antdv-next/vite.config.mts
 export default defineConfig({
   server: {
     proxy: {
-      '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-      },
+      '/api': { target: 'http://localhost:3000', changeOrigin: true },
     },
   },
 });
 ```
 
-## 7. 目录创建清单
+## 8. 目录创建清单
 
 ```bash
-# libs/@core 内部核心包
 mkdir -p libs/@core/core/src/{common,guards,decorators,interceptors,filters}
 mkdir -p libs/@core/database/src
 mkdir -p libs/@core/redis/src
 mkdir -p libs/@core/auth/src
 mkdir -p libs/@core/swagger/src
-
-# libs 公共服务包
 mkdir -p libs/server/src
 mkdir -p libs/types/src
-
-# apps/backend-service
 mkdir -p apps/backend-service/src/modules/{auth,system/{user,role,menu,dept,dict,config,notice,log},infra/file}
 mkdir -p apps/backend-service/database/{migrations,seeds}
 ```
 
-## 8. 开发命令
+## 9. 各包 package.json 中的依赖引用规范
+
+**所有子包的依赖版本必须使用 `catalog:` 引用，不写具体版本号。**
+
+示例：
+
+```json
+{
+  "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@mikro-orm/core": "catalog:",
+    "@mikro-orm/nestjs": "catalog:",
+    "@mikro-orm/mysql": "catalog:",
+    "class-validator": "catalog:",
+    "class-transformer": "catalog:",
+    "rxjs": "catalog:",
+    "reflect-metadata": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "catalog:",
+    "@types/passport-jwt": "catalog:",
+    "typescript": "catalog:"
+  }
+}
+```
+
+**workspace 内部包使用 `workspace:*`：**
+
+```json
+{
+  "dependencies": {
+    "@vben-core/server-core": "workspace:*",
+    "@vben-core/server-database": "workspace:*"
+  }
+}
+```
+
+## 10. 开发命令
 
 ```bash
-# 安装依赖
 pnpm install
-
-# 启动后端
 pnpm dev:service
-
-# 启动前端（antdv-next）
 pnpm dev:antdv-next
-
-# 构建后端
 pnpm build:service
 ```
