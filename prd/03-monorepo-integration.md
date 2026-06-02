@@ -4,8 +4,6 @@
 
 ## 1. pnpm-workspace.yaml 变更
 
-在现有配置中新增 `libs/*`：
-
 ```yaml
 packages:
   - internal/*
@@ -17,7 +15,8 @@ packages:
   - packages/@core/*
   - packages/effects/*
   - packages/business/*
-  - libs/* # ← 新增：后端共享库
+  - libs/@core/* # ← 新增：后端内部核心
+  - libs/* # ← 新增：后端公共服务
   - apps/*
   - scripts/*
   - docs
@@ -26,93 +25,66 @@ packages:
 
 ## 2. turbo.json 变更
 
-在 `tasks` 中新增后端任务：
+在 `tasks` 中新增：
 
 ```json
 {
-  "tasks": {
-    "build": {
-      "dependsOn": ["^build"],
-      "outputs": [
-        "dist/**",
-        "dist.zip",
-        ".vitepress/dist.zip",
-        ".vitepress/dist/**"
-      ]
-    },
-    "preview": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
-    },
-    "build:analyze": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
-    },
-    "@vben/backend-mock#build": {
-      "dependsOn": ["^build"],
-      "outputs": [".nitro/**", ".output/**"]
-    },
-    "@vben/backend-api#build": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
-    },
-    "@vben/backend-api#dev": {
-      "dependsOn": [],
-      "cache": false,
-      "persistent": true
-    },
-    "@shuduo/core#build": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
-    },
-    "@shuduo/shared#build": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
-    },
-    "@shuduo/api-types#build": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
-    },
-    "test:e2e": {},
-    "dev": {
-      "dependsOn": [],
-      "outputs": [],
-      "cache": false,
-      "persistent": true
-    },
-    "typecheck": {
-      "outputs": []
-    }
-  }
+  "@vben/backend-service#build": {
+    "dependsOn": ["^build"],
+    "outputs": ["dist/**"]
+  },
+  "@vben/backend-service#dev": {
+    "dependsOn": [],
+    "cache": false,
+    "persistent": true
+  },
+  "@shuduo-core/core#build": {
+    "dependsOn": ["^build"],
+    "outputs": ["dist/**"]
+  },
+  "@shuduo-core/database#build": {
+    "dependsOn": ["^build"],
+    "outputs": ["dist/**"]
+  },
+  "@shuduo-core/redis#build": {
+    "dependsOn": ["^build"],
+    "outputs": ["dist/**"]
+  },
+  "@shuduo-core/auth#build": {
+    "dependsOn": ["^build"],
+    "outputs": ["dist/**"]
+  },
+  "@shuduo-core/swagger#build": {
+    "dependsOn": ["^build"],
+    "outputs": ["dist/**"]
+  },
+  "@shuduo/server#build": { "dependsOn": ["^build"], "outputs": ["dist/**"] }
 }
 ```
 
 ## 3. package.json scripts 变更
 
-在根目录 `package.json` 的 `scripts` 中新增：
-
 ```json
 {
   "scripts": {
-    "dev:api": "pnpm -F @vben/backend-api run dev",
-    "build:api": "pnpm run build --filter=@vben/backend-api",
-    "dev:all": "turbo-run dev"
+    "dev:service": "pnpm -F @vben/backend-service run dev",
+    "build:service": "pnpm run build --filter=@vben/backend-service",
+    "dev:antdv-next": "pnpm -F @vben/web-antdv-next run dev"
   }
 }
 ```
 
 ## 4. .gitignore 变更
 
-新增：
-
 ```gitignore
 # NestJS
-apps/backend-api/dist/
-apps/backend-api/.nest/
+apps/backend-service/dist/
+apps/backend-service/.nest/
 libs/*/dist/
+libs/@core/*/dist/
 ```
 
-## 5. apps/backend-api/.env
+## 5. apps/backend-service/.env
 
 ```env
 # Database
@@ -123,20 +95,22 @@ DB_PASS=
 DB_NAME=shuduo
 DB_DEBUG=false
 
-# JWT
-JWT_SECRET=shuduo-...n
-JWT_EXPIRES_IN=7200s
+# Redis
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
+REDIS_DB=0
 
+# JWT
+JWT_SECRET=shuduo...n
 # App
 PORT=3000
 ```
 
 ## 6. 前端 Vite Proxy 配置
 
-开发模式下，前端通过 proxy 转发 API 请求到 NestJS：
-
 ```typescript
-// apps/web-antd/vite.config.mts（开发时修改）
+// apps/web-antdv-next/vite.config.mts
 export default defineConfig({
   server: {
     proxy: {
@@ -149,34 +123,34 @@ export default defineConfig({
 });
 ```
 
-**或者** 通过环境变量控制：
-
-```env
-# apps/web-antd/.env.development
-VITE_GLOB_API_URL=http://localhost:3000/api
-```
-
 ## 7. 开发命令
 
 ```bash
-# 启动后端（终端 1）
-pnpm dev:api
+# 启动后端
+pnpm dev:service
 
-# 启动前端（终端 2）
-pnpm dev:antd
+# 启动前端（antdv-next）
+pnpm dev:antdv-next
 
 # 一起启动
-pnpm dev:all
+turbo-run dev
 ```
 
 ## 8. 目录创建清单
 
-开发前需要创建以下目录：
+```bash
+# libs/@core 内部核心包
+mkdir -p libs/@core/core/src/{common,guards,decorators,interceptors,filters}
+mkdir -p libs/@core/database/src
+mkdir -p libs/@core/redis/src
+mkdir -p libs/@core/auth/src
+mkdir -p libs/@core/swagger/src
 
-```
-mkdir -p libs/core/src/{database,common,auth,guards,decorators,interceptors,filters,config}
-mkdir -p libs/shared/src/{dto,vo,utils,enums}
-mkdir -p libs/types/src/{api,enums}
-mkdir -p apps/backend-api/src/modules/{auth,system/{user,role,menu,dept,dict,config,notice,log}}
-mkdir -p apps/backend-api/database/{migrations,seeds}
+# libs 公共服务包
+mkdir -p libs/server/src
+mkdir -p libs/types/src
+
+# apps/backend-service
+mkdir -p apps/backend-service/src/modules/{auth,system/{user,role,menu,dept,dict,config,notice,log},infra/file}
+mkdir -p apps/backend-service/database/{migrations,seeds}
 ```
