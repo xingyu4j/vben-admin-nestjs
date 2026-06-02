@@ -1,5 +1,4 @@
-import { BaseEntity } from '@vben/server';
-import { Entity, Property } from '@vben/server';
+import { BaseEntity, Entity, Property } from '@vben/server';
 
 @Entity({ tableName: 'system_user' })
 export class SystemUser extends BaseEntity {

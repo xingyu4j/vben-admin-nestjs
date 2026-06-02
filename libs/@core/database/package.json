@@ -6,10 +6,8 @@
   "main": "./src/index.ts",
   "dependencies": {
     "@mikro-orm/core": "catalog:",
+    "@mikro-orm/decorators": "catalog:",
     "@mikro-orm/mysql": "catalog:",
-    "@mikro-orm/nestjs": "catalog:",
-    "@mikro-orm/postgresql": "catalog:",
-    "@nestjs/common": "catalog:",
-    "@nestjs/config": "catalog:"
+    "@mikro-orm/postgresql": "catalog:"
   }
 }

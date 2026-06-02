@@ -1,5 +1,10 @@
-import { BusinessException, GlobalErrorCode, PageResult } from '@vben/server';
-import { EntityManager, FilterQuery } from '@vben/server';
+import {
+  BusinessException,
+  EntityManager,
+  FilterQuery,
+  GlobalErrorCode,
+  PageResult,
+} from '@vben/server';
 
 import { Injectable, Logger } from '@nestjs/common';
 
@@ -16,7 +21,8 @@ export class SystemRoleService {
   async create(dto: CreateRoleDTO): Promise<void> {
     const { menuIds, ...roleData } = dto;
     const role = this.em.create(SystemRole, roleData);
-    await this.em.persistAndFlush(role);
+    this.em.persist(role);
+    await this.em.flush();
 
     if (menuIds && menuIds.length > 0) {
       await this.saveRoleMenus(role.id, menuIds);
@@ -71,14 +77,6 @@ export class SystemRoleService {
     });
 
     return new PageResult(items, total);
-  }
-
-  async getSimpleList(): Promise<SystemRole[]> {
-    return this.em.find(
-      SystemRole,
-      { status: 0, deleted: false },
-      { orderBy: { sort: 'asc', id: 'asc' } },
-    );
   }
 
   async update(dto: UpdateRoleDTO): Promise<void> {

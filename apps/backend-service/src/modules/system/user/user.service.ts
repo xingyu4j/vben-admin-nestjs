@@ -1,10 +1,11 @@
 import {
   AuthService as BaseAuthService,
   BusinessException,
+  EntityManager,
+  FilterQuery,
   GlobalErrorCode,
   PageResult,
 } from '@vben/server';
-import { EntityManager, FilterQuery } from '@vben/server';
 
 import { Injectable, Logger } from '@nestjs/common';
 
@@ -27,7 +28,8 @@ export class SystemUserService {
       ...dto,
       password: await this.baseAuthService.hashPassword(dto.password),
     });
-    await this.em.persist(user).flush();
+    this.em.persist(user);
+    await this.em.flush();
   }
 
   async delete(id: number): Promise<void> {

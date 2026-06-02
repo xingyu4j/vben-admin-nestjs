@@ -16,7 +16,8 @@ export class SystemMenuService {
 
   async create(dto: CreateMenuDTO): Promise<void> {
     const menu = this.em.create(SystemMenu, dto);
-    await this.em.persist(menu).flush();
+    this.em.persist(menu);
+    await this.em.flush();
   }
 
   async delete(id: number): Promise<void> {
