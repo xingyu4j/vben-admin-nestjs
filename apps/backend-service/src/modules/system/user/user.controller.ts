@@ -17,8 +17,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { CreateUserDTO, QueryUserDTO, UpdateUserDTO } from './dto/user.dto.js';
-import { SystemUserService } from './user.service.js';
+import { CreateUserDTO, QueryUserDTO, UpdateUserDTO } from './dto/user.dto';
+import { SystemUserService } from './user.service';
 
 @ApiTags('用户管理')
 @Controller()

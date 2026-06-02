@@ -1,8 +1,11 @@
+import { ReflectMetadataProvider } from '@mikro-orm/decorators/legacy';
+import { MySqlDriver } from '@mikro-orm/mysql';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { PostgreSqlDriver } from '@mikro-orm/postgresql';
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { DatabaseType } from './database.interface.js';
+import { DatabaseType } from './database.interface';
 
 /**
  * 数据库模块 — 支持 MySQL 和 PostgreSQL
@@ -11,9 +14,9 @@ import { DatabaseType } from './database.interface.js';
  * - DB_TYPE=mysql（默认）
  * - DB_TYPE=postgresql
  *
- * MikroORM 会根据 type 自动选择对应的驱动：
- * - mysql → @mikro-orm/mysql
- * - postgresql → @mikro-orm/postgresql
+ * 根据 DB_TYPE 选择对应的驱动类（MikroORM v6+ 用 driver 替代已移除的 type）：
+ * - mysql → MySqlDriver（@mikro-orm/mysql）
+ * - postgresql → PostgreSqlDriver（@mikro-orm/postgresql）
  */
 @Global()
 @Module({
@@ -30,6 +33,9 @@ import { DatabaseType } from './database.interface.js';
           dbName: config.get('DB_NAME', 'vben_admin'),
           entities: ['dist/**/*.entity.js'],
           entitiesTs: ['src/**/*.entity.ts'],
+          // MikroORM v7 默认 provider 强制显式 type；实体依赖类型反射，
+          // 故显式启用 ReflectMetadataProvider（配合 main.ts 顶部的 reflect-metadata）
+          metadataProvider: ReflectMetadataProvider,
           debug: config.get('DB_DEBUG', 'false') === 'true',
           autoLoadEntities: true,
         };
@@ -38,7 +44,7 @@ import { DatabaseType } from './database.interface.js';
         if (dbType === 'postgresql') {
           return {
             ...baseConfig,
-            type: 'postgresql' as const,
+            driver: PostgreSqlDriver,
             port: config.get<number>('DB_PORT', 5432),
             timezone: config.get('DB_TIMEZONE', '+08:00'),
           };
@@ -47,7 +53,7 @@ import { DatabaseType } from './database.interface.js';
         // MySQL（默认）
         return {
           ...baseConfig,
-          type: 'mysql' as const,
+          driver: MySqlDriver,
           port: config.get<number>('DB_PORT', 3306),
           timezone: config.get('DB_TIMEZONE', '+08:00'),
           charset: config.get('DB_CHARSET', 'utf8mb4'),

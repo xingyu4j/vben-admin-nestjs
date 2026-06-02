@@ -12,8 +12,8 @@ import {
   CreateNoticeDTO,
   QueryNoticeDTO,
   UpdateNoticeDTO,
-} from './dto/notice.dto.js';
-import { SystemNotice } from './notice.entity.js';
+} from './dto/notice.dto';
+import { SystemNotice } from './notice.entity';
 
 @Injectable()
 export class SystemNoticeService {

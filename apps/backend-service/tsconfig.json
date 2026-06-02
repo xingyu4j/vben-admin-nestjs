@@ -5,5 +5,9 @@
     "rootDir": "../../",
     "outDir": "./dist"
   },
-  "include": ["src", "../../libs/**/src"]
+  "include": ["src", "../../libs/**/src"],
+  "tsc-alias": {
+    "resolveFullPaths": true,
+    "verbose": false
+  }
 }

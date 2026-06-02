@@ -17,13 +17,13 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { SystemConfig } from './config.entity.js';
-import { SystemConfigService } from './config.service.js';
+import { SystemConfig } from './config.entity';
+import { SystemConfigService } from './config.service';
 import {
   CreateConfigDTO,
   QueryConfigDTO,
   UpdateConfigDTO,
-} from './dto/config.dto.js';
+} from './dto/config.dto';
 
 @ApiTags('参数配置')
 @Controller('system/config')

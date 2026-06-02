@@ -1,4 +1,4 @@
-export { ServerModule } from './server.module.js';
+export { ServerModule } from './server.module';
 export * from '@vben-core/server-auth';
 export * from '@vben-core/server-core';
 export * from '@vben-core/server-database';

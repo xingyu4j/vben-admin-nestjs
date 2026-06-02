@@ -1,1 +1,1 @@
-export { setupSwagger } from './setup-swagger.js';
+export { setupSwagger } from './setup-swagger';

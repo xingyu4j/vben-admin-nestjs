@@ -18,8 +18,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { CreateMenuDTO, UpdateMenuDTO } from './dto/menu.dto.js';
-import { SystemMenuService } from './menu.service.js';
+import { CreateMenuDTO, UpdateMenuDTO } from './dto/menu.dto';
+import { SystemMenuService } from './menu.service';
 
 @ApiTags('菜单管理')
 @Controller()

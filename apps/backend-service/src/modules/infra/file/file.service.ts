@@ -2,7 +2,7 @@ import { EntityManager, StorageService } from '@vben/server';
 
 import { Injectable, Logger } from '@nestjs/common';
 
-import { InfraFile } from './file.entity.js';
+import { InfraFile } from './file.entity';
 
 @Injectable()
 export class InfraFileService {

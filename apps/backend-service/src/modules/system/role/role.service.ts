@@ -8,9 +8,9 @@ import {
 
 import { Injectable, Logger } from '@nestjs/common';
 
-import { CreateRoleDTO, QueryRoleDTO, UpdateRoleDTO } from './dto/role.dto.js';
-import { SystemRoleMenu } from './role-menu.entity.js';
-import { SystemRole } from './role.entity.js';
+import { CreateRoleDTO, QueryRoleDTO, UpdateRoleDTO } from './dto/role.dto';
+import { SystemRoleMenu } from './role-menu.entity';
+import { SystemRole } from './role.entity';
 
 @Injectable()
 export class SystemRoleService {

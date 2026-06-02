@@ -7,7 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 
-import { BusinessException } from '../common/business.exception.js';
+import { BusinessException } from '../common/business.exception';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {

@@ -7,10 +7,10 @@ import {
 
 import { Injectable, Logger } from '@nestjs/common';
 
-import { SystemMenu } from '../system/menu/menu.entity.js';
-import { SystemRoleMenu } from '../system/role/role-menu.entity.js';
-import { SystemUserRole } from '../system/role/user-role.entity.js';
-import { SystemUser } from '../system/user/user.entity.js';
+import { SystemMenu } from '../system/menu/menu.entity';
+import { SystemRoleMenu } from '../system/role/role-menu.entity';
+import { SystemUserRole } from '../system/role/user-role.entity';
+import { SystemUser } from '../system/user/user.entity';
 
 @Injectable()
 export class AuthService {

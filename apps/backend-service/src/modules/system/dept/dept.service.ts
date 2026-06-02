@@ -6,8 +6,8 @@ import {
 
 import { Injectable, Logger } from '@nestjs/common';
 
-import { SystemDept } from './dept.entity.js';
-import { CreateDeptDTO, UpdateDeptDTO } from './dto/dept.dto.js';
+import { SystemDept } from './dept.entity';
+import { CreateDeptDTO, UpdateDeptDTO } from './dto/dept.dto';
 
 @Injectable()
 export class SystemDeptService {

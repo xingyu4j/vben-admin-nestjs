@@ -3,8 +3,8 @@ import { RequirePermission } from '@vben/server';
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { QueryLoginLogDTO, QueryOperateLogDTO } from './dto/log.dto.js';
-import { SystemLogService } from './log.service.js';
+import { QueryLoginLogDTO, QueryOperateLogDTO } from './dto/log.dto';
+import { SystemLogService } from './log.service';
 
 @ApiTags('日志管理')
 @Controller('system')

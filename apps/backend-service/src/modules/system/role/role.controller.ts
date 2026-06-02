@@ -17,8 +17,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { CreateRoleDTO, QueryRoleDTO, UpdateRoleDTO } from './dto/role.dto.js';
-import { SystemRoleService } from './role.service.js';
+import { CreateRoleDTO, QueryRoleDTO, UpdateRoleDTO } from './dto/role.dto';
+import { SystemRoleService } from './role.service';
 
 @ApiTags('角色管理')
 @Controller('system/role')

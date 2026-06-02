@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
-import { SystemDictController } from './dict.controller.js';
-import { SystemDictService } from './dict.service.js';
+import { SystemDictController } from './dict.controller';
+import { SystemDictService } from './dict.service';
 
 @Module({
   controllers: [SystemDictController],

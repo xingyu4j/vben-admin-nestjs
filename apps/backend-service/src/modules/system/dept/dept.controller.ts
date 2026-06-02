@@ -16,8 +16,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { SystemDeptService } from './dept.service.js';
-import { CreateDeptDTO, UpdateDeptDTO } from './dto/dept.dto.js';
+import { SystemDeptService } from './dept.service';
+import { CreateDeptDTO, UpdateDeptDTO } from './dto/dept.dto';
 
 @ApiTags('部门管理')
 @Controller('system/dept')

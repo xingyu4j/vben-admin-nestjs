@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "nest build",
-    "start": "nest start",
-    "start:dev": "nest start --watch",
-    "start:prod": "node dist/main.js"
+    "build": "nest build && tsc-alias -p tsconfig.json",
+    "start": "node dist/apps/backend-service/src/main.js",
+    "start:dev": "tsc-watch -p tsconfig.json --onSuccess \"pnpm dev:run\"",
+    "dev:run": "tsc-alias -p tsconfig.json && node dist/apps/backend-service/src/main.js",
+    "start:prod": "node dist/apps/backend-service/src/main.js"
   },
   "dependencies": {
     "@nestjs/common": "catalog:",
@@ -26,6 +27,8 @@
     "@nestjs/cli": "catalog:",
     "@nestjs/schematics": "catalog:",
     "@types/express": "catalog:",
-    "@types/multer": "catalog:"
+    "@types/multer": "catalog:",
+    "tsc-alias": "catalog:",
+    "tsc-watch": "catalog:"
   }
 }

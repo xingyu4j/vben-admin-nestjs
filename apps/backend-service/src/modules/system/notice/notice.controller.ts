@@ -21,9 +21,9 @@ import {
   CreateNoticeDTO,
   QueryNoticeDTO,
   UpdateNoticeDTO,
-} from './dto/notice.dto.js';
-import { SystemNotice } from './notice.entity.js';
-import { SystemNoticeService } from './notice.service.js';
+} from './dto/notice.dto';
+import { SystemNotice } from './notice.entity';
+import { SystemNoticeService } from './notice.service';
 
 @ApiTags('通知公告')
 @Controller('system/notice')

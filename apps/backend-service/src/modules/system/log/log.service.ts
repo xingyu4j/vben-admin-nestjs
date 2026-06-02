@@ -2,9 +2,9 @@ import { EntityManager, FilterQuery, PageResult } from '@vben/server';
 
 import { Injectable, Logger } from '@nestjs/common';
 
-import { QueryLoginLogDTO, QueryOperateLogDTO } from './dto/log.dto.js';
-import { SystemLoginLog } from './login-log.entity.js';
-import { SystemOperateLog } from './operate-log.entity.js';
+import { QueryLoginLogDTO, QueryOperateLogDTO } from './dto/log.dto';
+import { SystemLoginLog } from './login-log.entity';
+import { SystemOperateLog } from './operate-log.entity';
 
 @Injectable()
 export class SystemLogService {

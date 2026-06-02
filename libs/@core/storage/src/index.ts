@@ -1,2 +1,2 @@
-export { StorageModule } from './storage.module.js';
-export { StorageService, UploadResult } from './storage.service.js';
+export { StorageModule } from './storage.module';
+export { StorageService, UploadResult } from './storage.service';

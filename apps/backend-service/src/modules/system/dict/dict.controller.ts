@@ -17,15 +17,15 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { SystemDictData } from './dict-data.entity.js';
-import { SystemDictService } from './dict.service.js';
+import { SystemDictData } from './dict-data.entity';
+import { SystemDictService } from './dict.service';
 import {
   CreateDictDataDTO,
   CreateDictTypeDTO,
   QueryDictTypeDTO,
   UpdateDictDataDTO,
   UpdateDictTypeDTO,
-} from './dto/dict.dto.js';
+} from './dto/dict.dto';
 
 @ApiTags('字典管理')
 @Controller()

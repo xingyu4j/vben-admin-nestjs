@@ -6,10 +6,10 @@ import {
 
 import { Injectable, Logger } from '@nestjs/common';
 
-import { SystemRoleMenu } from '../role/role-menu.entity.js';
-import { SystemUserRole } from '../role/user-role.entity.js';
-import { CreateMenuDTO, UpdateMenuDTO } from './dto/menu.dto.js';
-import { SystemMenu } from './menu.entity.js';
+import { SystemRoleMenu } from '../role/role-menu.entity';
+import { SystemUserRole } from '../role/user-role.entity';
+import { CreateMenuDTO, UpdateMenuDTO } from './dto/menu.dto';
+import { SystemMenu } from './menu.entity';
 
 @Injectable()
 export class SystemMenuService {

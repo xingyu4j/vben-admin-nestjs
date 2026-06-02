@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
 
-import { ErrorCode } from './error-code.js';
+import { ErrorCode } from './error-code';
 
 export class BusinessException extends HttpException {
   public readonly bizCode: number;

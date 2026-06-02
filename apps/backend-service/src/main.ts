@@ -1,4 +1,5 @@
-import process from 'node:process';
+/* eslint-disable perfectionist/sort-imports */
+import 'reflect-metadata';
 
 import {
   GlobalExceptionFilter,
@@ -11,7 +12,7 @@ import {
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
 
-import { AppModule } from './app.module.js';
+import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);

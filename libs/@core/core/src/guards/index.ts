@@ -1,1 +1,1 @@
-export { PermissionGuard } from './permission.guard.js';
+export { PermissionGuard } from './permission.guard';

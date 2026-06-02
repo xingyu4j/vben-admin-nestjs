@@ -1,1 +1,1 @@
-export { GlobalExceptionFilter } from './global-exception.filter.js';
+export { GlobalExceptionFilter } from './global-exception.filter';

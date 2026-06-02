@@ -3,5 +3,5 @@ export {
   OperateLog,
   OperateLogInterceptor,
   OperateLogOptions,
-} from './operate-log.interceptor.js';
-export { TransformInterceptor } from './transform.interceptor.js';
+} from './operate-log.interceptor';
+export { TransformInterceptor } from './transform.interceptor';

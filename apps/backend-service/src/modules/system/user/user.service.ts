@@ -9,10 +9,10 @@ import {
 
 import { Injectable, Logger } from '@nestjs/common';
 
-import { SystemRole } from '../role/role.entity.js';
-import { SystemUserRole } from '../role/user-role.entity.js';
-import { CreateUserDTO, QueryUserDTO, UpdateUserDTO } from './dto/user.dto.js';
-import { SystemUser } from './user.entity.js';
+import { SystemRole } from '../role/role.entity';
+import { SystemUserRole } from '../role/user-role.entity';
+import { CreateUserDTO, QueryUserDTO, UpdateUserDTO } from './dto/user.dto';
+import { SystemUser } from './user.entity';
 
 @Injectable()
 export class SystemUserService {

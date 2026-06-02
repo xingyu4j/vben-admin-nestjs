@@ -14,9 +14,9 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import { AuthService } from './auth.service.js';
-import { LoginDTO } from './dto/login.dto.js';
-import { LoginVO } from './dto/login.vo.js';
+import { AuthService } from './auth.service';
+import { LoginDTO } from './dto/login.dto';
+import { LoginVO } from './dto/login.vo';
 
 @ApiTags('认证')
 @Controller('auth')

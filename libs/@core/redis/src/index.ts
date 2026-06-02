@@ -1,1 +1,1 @@
-export { RedisModule } from './redis.module.js';
+export { RedisModule } from './redis.module';

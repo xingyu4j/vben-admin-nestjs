@@ -8,12 +8,12 @@ import {
 
 import { Injectable, Logger } from '@nestjs/common';
 
-import { SystemConfig } from './config.entity.js';
+import { SystemConfig } from './config.entity';
 import {
   CreateConfigDTO,
   QueryConfigDTO,
   UpdateConfigDTO,
-} from './dto/config.dto.js';
+} from './dto/config.dto';
 
 @Injectable()
 export class SystemConfigService {

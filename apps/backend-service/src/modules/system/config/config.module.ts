@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
-import { SystemConfigController } from './config.controller.js';
-import { SystemConfigService } from './config.service.js';
+import { SystemConfigController } from './config.controller';
+import { SystemConfigService } from './config.service';
 
 @Module({
   controllers: [SystemConfigController],

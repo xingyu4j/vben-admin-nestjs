@@ -20,7 +20,7 @@ import {
 } from '@nestjs/swagger';
 import { Response } from 'express';
 
-import { InfraFileService } from './file.service.js';
+import { InfraFileService } from './file.service';
 
 @ApiTags('文件管理')
 @Controller('infra/file')

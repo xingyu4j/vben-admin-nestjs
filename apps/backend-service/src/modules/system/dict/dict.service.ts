@@ -8,15 +8,15 @@ import {
 
 import { Injectable, Logger } from '@nestjs/common';
 
-import { SystemDictData } from './dict-data.entity.js';
-import { SystemDictType } from './dict-type.entity.js';
+import { SystemDictData } from './dict-data.entity';
+import { SystemDictType } from './dict-type.entity';
 import {
   CreateDictDataDTO,
   CreateDictTypeDTO,
   QueryDictTypeDTO,
   UpdateDictDataDTO,
   UpdateDictTypeDTO,
-} from './dto/dict.dto.js';
+} from './dto/dict.dto';
 
 @Injectable()
 export class SystemDictService {

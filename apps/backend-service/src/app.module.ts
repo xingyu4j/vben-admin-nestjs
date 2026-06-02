@@ -3,16 +3,16 @@ import { ServerModule } from '@vben/server';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
-import { AuthModule } from './modules/auth/auth.module.js';
-import { InfraFileModule } from './modules/infra/file/file.module.js';
-import { SystemConfigModule } from './modules/system/config/config.module.js';
-import { SystemDeptModule } from './modules/system/dept/dept.module.js';
-import { SystemDictModule } from './modules/system/dict/dict.module.js';
-import { SystemLogModule } from './modules/system/log/log.module.js';
-import { SystemMenuModule } from './modules/system/menu/menu.module.js';
-import { SystemNoticeModule } from './modules/system/notice/notice.module.js';
-import { SystemRoleModule } from './modules/system/role/role.module.js';
-import { SystemUserModule } from './modules/system/user/user.module.js';
+import { AuthModule } from './modules/auth/auth.module';
+import { InfraFileModule } from './modules/infra/file/file.module';
+import { SystemConfigModule } from './modules/system/config/config.module';
+import { SystemDeptModule } from './modules/system/dept/dept.module';
+import { SystemDictModule } from './modules/system/dict/dict.module';
+import { SystemLogModule } from './modules/system/log/log.module';
+import { SystemMenuModule } from './modules/system/menu/menu.module';
+import { SystemNoticeModule } from './modules/system/notice/notice.module';
+import { SystemRoleModule } from './modules/system/role/role.module';
+import { SystemUserModule } from './modules/system/user/user.module';
 
 @Module({
   imports: [
