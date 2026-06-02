@@ -1,4 +1,4 @@
-# Shuduo Admin — NestJS 全栈管理系统
+# Vben Admin NestJS — NestJS 全栈管理系统
 
 ## 项目概述
 

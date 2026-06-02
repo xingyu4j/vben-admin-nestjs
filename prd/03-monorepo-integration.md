@@ -151,14 +151,14 @@ DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
 DB_PASS=
-DB_NAME=shuduo
+DB_NAME=vben_admin
 DB_DEBUG=false
 
 # Redis
 REDIS_HOST=localhost
 REDIS_PORT=6379
 REDIS_PASSWORD=*** JWT
-JWT_SECRET=shuduo...n
+JWT_SECRET=vben-admin...n
 # App
 PORT=3000
 ```

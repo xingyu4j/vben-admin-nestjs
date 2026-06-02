@@ -395,7 +395,7 @@ import { DatabaseType } from './database.interface';
           host: config.get('DB_HOST', 'localhost'),
           user: config.get('DB_USER', 'root'),
           password: config.get('DB_PASS', ''),
-          dbName: config.get('DB_NAME', 'shuduo'),
+          dbName: config.get('DB_NAME', 'vben_admin'),
           entities: ['dist/**/*.entity.js'],
           entitiesTs: ['src/**/*.entity.ts'],
           debug: config.get('DB_DEBUG', 'false') === 'true',
@@ -489,7 +489,7 @@ DB_HOST=localhost
 DB_PORT=3306          # MySQL: 3306, PostgreSQL: 5432
 DB_USER=root          # PostgreSQL 通常用 postgres
 DB_PASS=
-DB_NAME=shuduo
+DB_NAME=vben_admin
 DB_DEBUG=false
 DB_TIMEZONE=+08:00
 DB_CHARSET=utf8mb4    # 仅 MySQL 有效
@@ -576,7 +576,7 @@ export class RedisModule {}
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       useFactory: (config: ConfigService) => ({
-        secret: config.get('JWT_SECRET', 'shuduo-secret'),
+        secret: config.get('JWT_SECRET', 'vben-admin-secret'),
         signOptions: { expiresIn: config.get('JWT_EXPIRES_IN', '7200s') },
       }),
       inject: [ConfigService],
@@ -626,7 +626,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: config.get('JWT_SECRET', 'shuduo-secret'),
+      secretOrKey: config.get('JWT_SECRET', 'vben-admin-secret'),
     });
   }
 
@@ -704,8 +704,8 @@ import { INestApplication } from '@nestjs/common';
 
 export function setupSwagger(app: INestApplication) {
   const config = new DocumentBuilder()
-    .setTitle('数舵管理系统 API')
-    .setDescription('Shuduo Admin API — NestJS + MikroORM')
+    .setTitle('Vben Admin NestJS API')
+    .setDescription('Vben Admin NestJS API — NestJS + MikroORM')
     .setVersion('1.0')
     .addBearerAuth()
     .build();
@@ -764,7 +764,7 @@ export class StorageService {
   private readonly publicUrl: string;
 
   constructor(private readonly config: ConfigService) {
-    this.bucket = config.get('S3_BUCKET', 'shuduo');
+    this.bucket = config.get('S3_BUCKET', 'vben_admin');
     this.publicUrl = config.get('S3_PUBLIC_URL', '');
 
     this.client = new S3Client({
@@ -867,9 +867,9 @@ S3_ENDPOINT=http://localhost:9000
 S3_REGION=us-east-1
 S3_ACCESS_KEY=minioadmin
 S3_SECRET_KEY=minioadmin
-S3_BUCKET=shuduo
+S3_BUCKET=vben-admin
 S3_FORCE_PATH_STYLE=true
-S3_PUBLIC_URL=http://localhost:9000/shuduo
+S3_PUBLIC_URL=http://localhost:9000/vben-admin
 ```
 
 ### package.json
