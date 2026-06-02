@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ESNext",
+    "lib": ["ESNext"],
+    "strict": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "resolveJsonModule": true,
+    "declaration": false,
+    "sourceMap": true,
+    "outDir": "./dist",
+    "rootDir": "../../",
+    "paths": {
+      "@vben/server": ["../../libs/server/src"],
+      "@vben/server/*": ["../../libs/server/src/*"],
+      "@vben-core/server-core": ["../../libs/@core/core/src"],
+      "@vben-core/server-database": ["../../libs/@core/database/src"],
+      "@vben-core/server-redis": ["../../libs/@core/redis/src"],
+      "@vben-core/server-auth": ["../../libs/@core/auth/src"],
+      "@vben-core/server-storage": ["../../libs/@core/storage/src"],
+      "@vben-core/server-swagger": ["../../libs/@core/swagger/src"]
+    }
+  },
+  "include": ["src", "../../libs/**/src"],
+  "exclude": ["node_modules", "dist"]
+}

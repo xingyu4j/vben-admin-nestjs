@@ -16,7 +16,7 @@
 **后端（新增）：**
 
 - NestJS 11.x
-- MikroORM 7.x（MySQL / PostgreSQL 双数据库支持）
+- MikroORM 6.x（MySQL / PostgreSQL 双数据库支持）
 - @nestjs/passport + @nestjs/jwt（认证）
 - class-validator + class-transformer（校验）
 - @nestjs/swagger（API 文档）

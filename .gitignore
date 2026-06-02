@@ -60,3 +60,10 @@ vite.config.ts.*
 skills-lock.json
 .atomcode
 datalog
+apps/backend-service/dist/
+libs/*/src/*.js
+libs/*/src/*.d.ts
+libs/*/src/*.map
+libs/@core/*/src/*.js
+libs/@core/*/src/*.d.ts
+libs/@core/*/src/*.map

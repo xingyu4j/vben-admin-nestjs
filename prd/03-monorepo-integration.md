@@ -45,10 +45,10 @@ catalog:
   '@nestjs/cache-manager': ^3.1.2
 
   # ===== 新增：后端 ORM（多数据库） =====
-  '@mikro-orm/core': ^7.1.3
-  '@mikro-orm/nestjs': ^7.0.2
-  '@mikro-orm/mysql': ^7.1.3
-  '@mikro-orm/postgresql': ^7.1.3
+  '@mikro-orm/core': ^6.4.14
+  '@mikro-orm/nestjs': ^6.1.1
+  '@mikro-orm/mysql': ^6.4.14
+  '@mikro-orm/postgresql': ^6.4.14
 
   # ===== 新增：后端认证/安全 =====
   passport: ^0.7.0

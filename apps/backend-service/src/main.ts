@@ -1,0 +1,38 @@
+import { NestFactory } from '@nestjs/core';
+import { ValidationPipe, Logger } from '@nestjs/common';
+import { AppModule } from './app.module.js';
+import {
+  JwtAuthGuard,
+  PermissionGuard,
+  TransformInterceptor,
+  GlobalExceptionFilter,
+  setupSwagger,
+} from '@vben/server';
+import { Reflector } from '@nestjs/core';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  const reflector = app.get(Reflector);
+  const logger = new Logger('Bootstrap');
+
+  app.setGlobalPrefix('api');
+  app.enableCors();
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
+    }),
+  );
+  app.useGlobalGuards(new JwtAuthGuard(reflector));
+  app.useGlobalGuards(new PermissionGuard(reflector));
+  app.useGlobalInterceptors(new TransformInterceptor());
+  app.useGlobalFilters(new GlobalExceptionFilter());
+  setupSwagger(app);
+
+  const port = process.env.PORT || 3000;
+  await app.listen(port);
+  logger.log(`Server running on http://localhost:${port}`);
+  logger.log(`Swagger docs: http://localhost:${port}/api/doc`);
+}
+bootstrap();
