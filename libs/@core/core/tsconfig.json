@@ -1,5 +1,6 @@
 {
-  "extends": "../../../internal/tsconfig/nestjs-lib.json",
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@vben/tsconfig/nestjs-lib.json",
   "compilerOptions": {
     "rootDir": "./src",
     "outDir": "./dist"
