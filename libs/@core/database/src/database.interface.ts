@@ -1,4 +1,3 @@
-
 /** 支持的数据库类型 */
 export type DatabaseType = 'mysql' | 'postgresql';
 

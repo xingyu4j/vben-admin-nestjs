@@ -1,6 +1,9 @@
-import { AuthService as BaseAuthService } from '@vben/server';
-import { BusinessException, GlobalErrorCode } from '@vben/server';
-import { EntityManager } from '@vben/server';
+import {
+  AuthService as BaseAuthService,
+  BusinessException,
+  EntityManager,
+  GlobalErrorCode,
+} from '@vben/server';
 
 import { Injectable, Logger } from '@nestjs/common';
 
