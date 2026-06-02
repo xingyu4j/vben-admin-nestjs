@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "NestJS Application",
+  "extends": "./nestjs-lib.json",
+  "compilerOptions": {
+    "paths": {
+      "@vben/server": ["../../libs/server/src"],
+      "@vben/server/*": ["../../libs/server/src/*"],
+      "@vben-core/server-core": ["../../libs/@core/core/src"],
+      "@vben-core/server-core/*": ["../../libs/@core/core/src/*"],
+      "@vben-core/server-database": ["../../libs/@core/database/src"],
+      "@vben-core/server-database/*": ["../../libs/@core/database/src/*"],
+      "@vben-core/server-redis": ["../../libs/@core/redis/src"],
+      "@vben-core/server-redis/*": ["../../libs/@core/redis/src/*"],
+      "@vben-core/server-auth": ["../../libs/@core/auth/src"],
+      "@vben-core/server-auth/*": ["../../libs/@core/auth/src/*"],
+      "@vben-core/server-storage": ["../../libs/@core/storage/src"],
+      "@vben-core/server-storage/*": ["../../libs/@core/storage/src/*"],
+      "@vben-core/server-swagger": ["../../libs/@core/swagger/src"],
+      "@vben-core/server-swagger/*": ["../../libs/@core/swagger/src/*"]
+    },
+    "declaration": false,
+    "declarationMap": false
+  },
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,31 +1,8 @@
 {
+  "extends": "../../internal/tsconfig/nestjs-app.json",
   "compilerOptions": {
-    "target": "ESNext",
-    "lib": ["ESNext"],
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
     "rootDir": "../../",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "paths": {
-      "@vben/server": ["../../libs/server/src"],
-      "@vben/server/*": ["../../libs/server/src/*"],
-      "@vben-core/server-core": ["../../libs/@core/core/src"],
-      "@vben-core/server-database": ["../../libs/@core/database/src"],
-      "@vben-core/server-redis": ["../../libs/@core/redis/src"],
-      "@vben-core/server-auth": ["../../libs/@core/auth/src"],
-      "@vben-core/server-storage": ["../../libs/@core/storage/src"],
-      "@vben-core/server-swagger": ["../../libs/@core/swagger/src"]
-    },
-    "resolveJsonModule": true,
-    "strict": false,
-    "declaration": false,
-    "outDir": "./dist",
-    "sourceMap": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true
+    "outDir": "./dist"
   },
-  "include": ["src", "../../libs/**/src"],
-  "exclude": ["node_modules", "dist"]
+  "include": ["src", "../../libs/**/src"]
 }
