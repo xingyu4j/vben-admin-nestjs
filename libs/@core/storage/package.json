@@ -5,8 +5,8 @@
   "type": "module",
   "main": "./src/index.ts",
   "dependencies": {
+    "@aws-sdk/client-s3": "catalog:",
     "@nestjs/common": "catalog:",
-    "@nestjs/config": "catalog:",
-    "@aws-sdk/client-s3": "catalog:"
+    "@nestjs/config": "catalog:"
   }
 }

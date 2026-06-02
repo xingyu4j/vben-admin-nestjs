@@ -1,29 +1,39 @@
+import type { Request, Response } from 'express';
+
+import { CurrentUser, Public } from '@vben/server';
+
 import {
-  Controller,
-  Post,
-  Get,
   Body,
-  Req,
-  Res,
+  Controller,
+  Get,
   HttpCode,
   HttpStatus,
+  Post,
+  Req,
+  Res,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
-import { Public, CurrentUser } from '@vben/server';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+
 import { AuthService } from './auth.service.js';
 import { LoginDTO } from './dto/login.dto.js';
 import { LoginVO } from './dto/login.vo.js';
-import type { Request, Response } from 'express';
 
 @ApiTags('认证')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Public()
-  @Post('login')
-  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '获取权限码' })
+  @Get('codes')
+  async getCodes(@CurrentUser('id') userId: number): Promise<string[]> {
+    return this.authService.getPermissionCodes(userId);
+  }
+
   @ApiOperation({ summary: '用户登录' })
+  @HttpCode(HttpStatus.OK)
+  @Post('login')
+  @Public()
   async login(
     @Body() dto: LoginDTO,
     @Res({ passthrough: true }) res: Response,
@@ -41,28 +51,21 @@ export class AuthController {
     return { accessToken: result.accessToken };
   }
 
-  @Public()
-  @Post('logout')
-  @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '用户登出' })
+  @HttpCode(HttpStatus.OK)
+  @Post('logout')
+  @Public()
   async logout(@Res({ passthrough: true }) res: Response): Promise<null> {
     res.clearCookie('refreshToken');
     return null;
   }
 
-  @Public()
-  @Post('refresh')
-  @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: '刷新令牌' })
+  @HttpCode(HttpStatus.OK)
+  @Post('refresh')
+  @Public()
   async refresh(@Req() req: Request): Promise<string> {
     const refreshToken = req.cookies?.refreshToken;
     return this.authService.refresh(refreshToken);
-  }
-
-  @Get('codes')
-  @ApiOperation({ summary: '获取权限码' })
-  @ApiBearerAuth()
-  async getCodes(@CurrentUser('id') userId: number): Promise<string[]> {
-    return this.authService.getPermissionCodes(userId);
   }
 }

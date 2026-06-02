@@ -1,6 +1,8 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/core';
 import { BusinessException, GlobalErrorCode } from '@vben/server';
+import { EntityManager } from '@vben/server';
+
+import { Injectable, Logger } from '@nestjs/common';
+
 import { SystemDept } from './dept.entity.js';
 import { CreateDeptDTO, UpdateDeptDTO } from './dto/dept.dto.js';
 
@@ -9,6 +11,24 @@ export class SystemDeptService {
   private readonly logger = new Logger(SystemDeptService.name);
 
   constructor(private readonly em: EntityManager) {}
+
+  async create(dto: CreateDeptDTO): Promise<void> {
+    const dept = this.em.create(SystemDept, dto);
+    await this.em.persist(dept).flush();
+  }
+
+  async delete(id: number): Promise<void> {
+    const dept = await this.em.findOne(SystemDept, { id, deleted: false });
+    if (!dept) {
+      BusinessException.throw(GlobalErrorCode.SYSTEM_DEPT_NOT_EXISTS);
+    }
+    dept.deleted = true;
+    await this.em.flush();
+  }
+
+  async getById(id: number): Promise<null | SystemDept> {
+    return this.em.findOne(SystemDept, { id, deleted: false });
+  }
 
   async getList(): Promise<SystemDept[]> {
     const depts = await this.em.find(
@@ -19,13 +39,12 @@ export class SystemDeptService {
     return this.buildTree(depts);
   }
 
-  async getById(id: number): Promise<SystemDept | null> {
-    return this.em.findOne(SystemDept, { id, deleted: false });
-  }
-
-  async create(dto: CreateDeptDTO): Promise<void> {
-    const dept = this.em.create(SystemDept, dto);
-    await this.em.persistAndFlush(dept);
+  async getSimpleList(): Promise<SystemDept[]> {
+    return this.em.find(
+      SystemDept,
+      { status: 0, deleted: false },
+      { orderBy: { sort: 'asc', id: 'asc' } },
+    );
   }
 
   async update(dto: UpdateDeptDTO): Promise<void> {
@@ -40,23 +59,6 @@ export class SystemDeptService {
     await this.em.flush();
   }
 
-  async delete(id: number): Promise<void> {
-    const dept = await this.em.findOne(SystemDept, { id, deleted: false });
-    if (!dept) {
-      BusinessException.throw(GlobalErrorCode.SYSTEM_DEPT_NOT_EXISTS);
-    }
-    dept.deleted = true;
-    await this.em.flush();
-  }
-
-  async getSimpleList(): Promise<SystemDept[]> {
-    return this.em.find(
-      SystemDept,
-      { status: 0, deleted: false },
-      { orderBy: { sort: 'asc', id: 'asc' } },
-    );
-  }
-
   private buildTree(depts: SystemDept[]): SystemDept[] {
     const map = new Map<number, SystemDept & { children: SystemDept[] }>();
     const roots: (SystemDept & { children: SystemDept[] })[] = [];
@@ -66,7 +68,7 @@ export class SystemDeptService {
     }
 
     for (const dept of depts) {
-      const node = map.get(dept.id)!;
+      const node = map.get(dept.id);
       if (dept.parentId === 0) {
         roots.push(node);
       } else {

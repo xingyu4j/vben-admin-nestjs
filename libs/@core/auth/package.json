@@ -6,18 +6,18 @@
   "main": "./src/index.ts",
   "dependencies": {
     "@nestjs/common": "catalog:",
+    "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/jwt": "catalog:",
     "@nestjs/passport": "catalog:",
-    "@nestjs/config": "catalog:",
     "@vben-core/server-core": "workspace:*",
+    "bcrypt": "catalog:",
     "passport": "catalog:",
     "passport-jwt": "catalog:",
-    "bcrypt": "catalog:",
     "rxjs": "catalog:"
   },
   "devDependencies": {
-    "@types/passport-jwt": "catalog:",
-    "@types/bcrypt": "catalog:"
+    "@types/bcrypt": "catalog:",
+    "@types/passport-jwt": "catalog:"
   }
 }

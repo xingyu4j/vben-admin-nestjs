@@ -1,14 +1,17 @@
-import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, Logger } from '@nestjs/common';
-import { AppModule } from './app.module.js';
+import process from 'node:process';
+
 import {
+  GlobalExceptionFilter,
   JwtAuthGuard,
   PermissionGuard,
-  TransformInterceptor,
-  GlobalExceptionFilter,
   setupSwagger,
+  TransformInterceptor,
 } from '@vben/server';
-import { Reflector } from '@nestjs/core';
+
+import { Logger, ValidationPipe } from '@nestjs/common';
+import { NestFactory, Reflector } from '@nestjs/core';
+
+import { AppModule } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);

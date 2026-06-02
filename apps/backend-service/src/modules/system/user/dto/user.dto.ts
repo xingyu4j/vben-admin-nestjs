@@ -1,65 +1,49 @@
-import {
-  IsString,
-  IsNotEmpty,
-  IsOptional,
-  IsInt,
-  Min,
-  Max,
-  IsNumber,
-} from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
 import { PageParam } from '@vben/server';
 
-export class QueryUserDTO extends PageParam {
-  @ApiPropertyOptional({ description: '用户名' })
-  @IsOptional()
-  @IsString()
-  username?: string;
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
-  @ApiPropertyOptional({ description: '昵称' })
+export class QueryUserDTO extends PageParam {
+  @ApiPropertyOptional({ description: '部门ID' })
+  @IsNumber()
   @IsOptional()
-  @IsString()
-  nickname?: string;
+  @Type(() => Number)
+  deptId?: number;
 
   @ApiPropertyOptional({ description: '手机号' })
   @IsOptional()
   @IsString()
   mobile?: string;
 
+  @ApiPropertyOptional({ description: '昵称' })
+  @IsOptional()
+  @IsString()
+  nickname?: string;
+
   @ApiPropertyOptional({ description: '状态 0=启用 1=禁用' })
+  @IsInt()
   @IsOptional()
   @Type(() => Number)
-  @IsInt()
   status?: number;
 
-  @ApiPropertyOptional({ description: '部门ID' })
+  @ApiPropertyOptional({ description: '用户名' })
   @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  deptId?: number;
+  @IsString()
+  username?: string;
 }
 
 export class CreateUserDTO {
-  @ApiProperty({ description: '用户名' })
-  @IsString()
-  @IsNotEmpty({ message: '用户名不能为空' })
-  username!: string;
-
-  @ApiProperty({ description: '密码' })
-  @IsString()
-  @IsNotEmpty({ message: '密码不能为空' })
-  password!: string;
-
-  @ApiProperty({ description: '昵称' })
-  @IsString()
-  @IsNotEmpty({ message: '昵称不能为空' })
-  nickname!: string;
-
   @ApiPropertyOptional({ description: '部门ID' })
+  @IsNumber()
   @IsOptional()
   @Type(() => Number)
-  @IsNumber()
   deptId?: number;
 
   @ApiPropertyOptional({ description: '邮箱' })
@@ -72,28 +56,43 @@ export class CreateUserDTO {
   @IsString()
   mobile?: string;
 
-  @ApiPropertyOptional({ description: '性别 0=男 1=女 2=未知' })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  sex?: number;
+  @ApiProperty({ description: '昵称' })
+  @IsNotEmpty({ message: '昵称不能为空' })
+  @IsString()
+  nickname!: string;
 
-  @ApiPropertyOptional({ description: '状态 0=启用 1=禁用' })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  status?: number;
+  @ApiProperty({ description: '密码' })
+  @IsNotEmpty({ message: '密码不能为空' })
+  @IsString()
+  password!: string;
 
   @ApiPropertyOptional({ description: '备注' })
   @IsOptional()
   @IsString()
   remark?: string;
+
+  @ApiPropertyOptional({ description: '性别 0=男 1=女 2=未知' })
+  @IsInt()
+  @IsOptional()
+  @Type(() => Number)
+  sex?: number;
+
+  @ApiPropertyOptional({ description: '状态 0=启用 1=禁用' })
+  @IsInt()
+  @IsOptional()
+  @Type(() => Number)
+  status?: number;
+
+  @ApiProperty({ description: '用户名' })
+  @IsNotEmpty({ message: '用户名不能为空' })
+  @IsString()
+  username!: string;
 }
 
 export class UpdateUserDTO extends CreateUserDTO {
   @ApiProperty({ description: '用户ID' })
-  @Type(() => Number)
-  @IsNumber()
   @IsNotEmpty({ message: '用户ID不能为空' })
+  @IsNumber()
+  @Type(() => Number)
   id!: number;
 }

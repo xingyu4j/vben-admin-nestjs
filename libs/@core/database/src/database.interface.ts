@@ -1,17 +1,16 @@
-import { MikroOrmModuleOptions } from '@mikro-orm/nestjs';
 
 /** 支持的数据库类型 */
 export type DatabaseType = 'mysql' | 'postgresql';
 
 /** 数据库配置 */
 export interface DatabaseConfig {
-  type: DatabaseType;
-  host: string;
-  port: number;
-  user: string;
-  password: string;
+  charset?: string;
   dbName: string;
   debug?: boolean;
+  host: string;
+  password: string;
+  port: number;
   timezone?: string;
-  charset?: string;
+  type: DatabaseType;
+  user: string;
 }

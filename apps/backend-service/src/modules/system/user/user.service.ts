@@ -1,15 +1,17 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { EntityManager, FilterQuery } from '@mikro-orm/core';
 import {
   AuthService as BaseAuthService,
-  PageResult,
   BusinessException,
   GlobalErrorCode,
+  PageResult,
 } from '@vben/server';
-import { SystemUser } from './user.entity.js';
-import { SystemUserRole } from '../role/user-role.entity.js';
+import { EntityManager, FilterQuery } from '@vben/server';
+
+import { Injectable, Logger } from '@nestjs/common';
+
 import { SystemRole } from '../role/role.entity.js';
-import { QueryUserDTO, CreateUserDTO, UpdateUserDTO } from './dto/user.dto.js';
+import { SystemUserRole } from '../role/user-role.entity.js';
+import { CreateUserDTO, QueryUserDTO, UpdateUserDTO } from './dto/user.dto.js';
+import { SystemUser } from './user.entity.js';
 
 @Injectable()
 export class SystemUserService {
@@ -19,6 +21,27 @@ export class SystemUserService {
     private readonly em: EntityManager,
     private readonly baseAuthService: BaseAuthService,
   ) {}
+
+  async create(dto: CreateUserDTO): Promise<void> {
+    const user = this.em.create(SystemUser, {
+      ...dto,
+      password: await this.baseAuthService.hashPassword(dto.password),
+    });
+    await this.em.persist(user).flush();
+  }
+
+  async delete(id: number): Promise<void> {
+    const user = await this.em.findOne(SystemUser, { id, deleted: false });
+    if (!user) {
+      BusinessException.throw(GlobalErrorCode.SYSTEM_USER_NOT_EXISTS);
+    }
+    user.deleted = true;
+    await this.em.flush();
+  }
+
+  async getById(id: number): Promise<null | SystemUser> {
+    return this.em.findOne(SystemUser, { id, deleted: false });
+  }
 
   async getPage(query: QueryUserDTO): Promise<PageResult<SystemUser>> {
     const where: FilterQuery<SystemUser> = { deleted: false };
@@ -48,52 +71,14 @@ export class SystemUserService {
     return new PageResult(items, total);
   }
 
-  async getById(id: number): Promise<SystemUser | null> {
-    return this.em.findOne(SystemUser, { id, deleted: false });
-  }
-
-  async create(dto: CreateUserDTO): Promise<void> {
-    const user = this.em.create(SystemUser, {
-      ...dto,
-      password: await this.baseAuthService.hashPassword(dto.password),
-    });
-    await this.em.persistAndFlush(user);
-  }
-
-  async update(dto: UpdateUserDTO): Promise<void> {
-    const user = await this.em.findOne(SystemUser, {
-      id: dto.id,
-      deleted: false,
-    });
-    if (!user) {
-      BusinessException.throw(GlobalErrorCode.SYSTEM_USER_NOT_EXISTS);
-    }
-
-    if (dto.password) {
-      dto.password = await this.baseAuthService.hashPassword(dto.password);
-    }
-
-    this.em.assign(user, dto);
-    await this.em.flush();
-  }
-
-  async delete(id: number): Promise<void> {
-    const user = await this.em.findOne(SystemUser, { id, deleted: false });
-    if (!user) {
-      BusinessException.throw(GlobalErrorCode.SYSTEM_USER_NOT_EXISTS);
-    }
-    user.deleted = true;
-    await this.em.flush();
-  }
-
   async getUserInfo(userId: number): Promise<{
-    userId: number;
-    username: string;
-    realName: string;
     avatar: string;
-    roles: string[];
     desc: string;
     homePath: string;
+    realName: string;
+    roles: string[];
+    userId: number;
+    username: string;
   }> {
     const user = await this.em.findOne(SystemUser, {
       id: userId,
@@ -126,5 +111,22 @@ export class SystemUserService {
       desc: user.remark || '',
       homePath: '/dashboard',
     };
+  }
+
+  async update(dto: UpdateUserDTO): Promise<void> {
+    const user = await this.em.findOne(SystemUser, {
+      id: dto.id,
+      deleted: false,
+    });
+    if (!user) {
+      BusinessException.throw(GlobalErrorCode.SYSTEM_USER_NOT_EXISTS);
+    }
+
+    if (dto.password) {
+      dto.password = await this.baseAuthService.hashPassword(dto.password);
+    }
+
+    this.em.assign(user, dto);
+    await this.em.flush();
   }
 }

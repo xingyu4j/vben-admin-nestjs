@@ -1,19 +1,21 @@
+import { RequirePermission } from '@vben/server';
+
 import {
+  Body,
   Controller,
+  Delete,
   Get,
+  Param,
   Post,
   Put,
-  Delete,
-  Body,
-  Param,
 } from '@nestjs/common';
 import {
-  ApiTags,
-  ApiOperation,
   ApiBearerAuth,
+  ApiOperation,
   ApiParam,
+  ApiTags,
 } from '@nestjs/swagger';
-import { RequirePermission } from '@vben/server';
+
 import { SystemDeptService } from './dept.service.js';
 import { CreateDeptDTO, UpdateDeptDTO } from './dto/dept.dto.js';
 
@@ -22,56 +24,56 @@ import { CreateDeptDTO, UpdateDeptDTO } from './dto/dept.dto.js';
 export class SystemDeptController {
   constructor(private readonly deptService: SystemDeptService) {}
 
-  @Get('list')
-  @RequirePermission('system:dept:list')
-  @ApiOperation({ summary: '获取部门列表（树形）' })
   @ApiBearerAuth()
-  async getList() {
-    return this.deptService.getList();
-  }
-
-  @Get('simple-list')
-  @RequirePermission('system:dept:list')
-  @ApiOperation({ summary: '获取部门简单列表' })
-  @ApiBearerAuth()
-  async getSimpleList() {
-    return this.deptService.getSimpleList();
-  }
-
-  @Get(':id')
-  @RequirePermission('system:dept:query')
-  @ApiOperation({ summary: '获取部门详情' })
-  @ApiBearerAuth()
-  @ApiParam({ name: 'id', description: '部门ID' })
-  async getById(@Param('id') id: number) {
-    return this.deptService.getById(id);
-  }
-
+  @ApiOperation({ summary: '创建部门' })
   @Post('create')
   @RequirePermission('system:dept:create')
-  @ApiOperation({ summary: '创建部门' })
-  @ApiBearerAuth()
   async create(@Body() dto: CreateDeptDTO) {
     await this.deptService.create(dto);
     return null;
   }
 
-  @Put('update')
-  @RequirePermission('system:dept:update')
-  @ApiOperation({ summary: '更新部门' })
   @ApiBearerAuth()
-  async update(@Body() dto: UpdateDeptDTO) {
-    await this.deptService.update(dto);
+  @ApiOperation({ summary: '删除部门' })
+  @ApiParam({ name: 'id', description: '部门ID' })
+  @Delete('delete/:id')
+  @RequirePermission('system:dept:delete')
+  async delete(@Param('id') id: number) {
+    await this.deptService.delete(id);
     return null;
   }
 
-  @Delete('delete/:id')
-  @RequirePermission('system:dept:delete')
-  @ApiOperation({ summary: '删除部门' })
   @ApiBearerAuth()
+  @ApiOperation({ summary: '获取部门详情' })
   @ApiParam({ name: 'id', description: '部门ID' })
-  async delete(@Param('id') id: number) {
-    await this.deptService.delete(id);
+  @Get(':id')
+  @RequirePermission('system:dept:query')
+  async getById(@Param('id') id: number) {
+    return this.deptService.getById(id);
+  }
+
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '获取部门列表（树形）' })
+  @Get('list')
+  @RequirePermission('system:dept:list')
+  async getList() {
+    return this.deptService.getList();
+  }
+
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '获取部门简单列表' })
+  @Get('simple-list')
+  @RequirePermission('system:dept:list')
+  async getSimpleList() {
+    return this.deptService.getSimpleList();
+  }
+
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '更新部门' })
+  @Put('update')
+  @RequirePermission('system:dept:update')
+  async update(@Body() dto: UpdateDeptDTO) {
+    await this.deptService.update(dto);
     return null;
   }
 }

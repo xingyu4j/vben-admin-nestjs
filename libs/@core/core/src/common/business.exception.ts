@@ -1,4 +1,5 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { ErrorCode } from './error-code.js';
 
 export class BusinessException extends HttpException {

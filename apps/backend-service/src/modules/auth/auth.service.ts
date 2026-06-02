@@ -1,11 +1,13 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/core';
 import { AuthService as BaseAuthService } from '@vben/server';
 import { BusinessException, GlobalErrorCode } from '@vben/server';
-import { SystemUser } from '../system/user/user.entity.js';
-import { SystemUserRole } from '../system/role/user-role.entity.js';
-import { SystemRoleMenu } from '../system/role/role-menu.entity.js';
+import { EntityManager } from '@vben/server';
+
+import { Injectable, Logger } from '@nestjs/common';
+
 import { SystemMenu } from '../system/menu/menu.entity.js';
+import { SystemRoleMenu } from '../system/role/role-menu.entity.js';
+import { SystemUserRole } from '../system/role/user-role.entity.js';
+import { SystemUser } from '../system/user/user.entity.js';
 
 @Injectable()
 export class AuthService {
@@ -15,6 +17,38 @@ export class AuthService {
     private readonly em: EntityManager,
     private readonly baseAuthService: BaseAuthService,
   ) {}
+
+  async getPermissionCodes(userId: number): Promise<string[]> {
+    if (userId === 1) {
+      return ['*:*:*'];
+    }
+
+    const userRoles = await this.em.find(SystemUserRole, { userId });
+    if (userRoles.length === 0) return [];
+
+    const roleIds = userRoles.map((ur: SystemUserRole) => ur.roleId);
+    const roleMenus = await this.em.find(SystemRoleMenu, {
+      roleId: { $in: roleIds },
+    });
+    if (roleMenus.length === 0) return [];
+
+    const menuIds = roleMenus.map((rm: SystemRoleMenu) => rm.menuId);
+    const menus = await this.em.find(SystemMenu, {
+      id: { $in: menuIds },
+      type: 2,
+      status: 0,
+      deleted: false,
+    });
+
+    const permissions = new Set<string>();
+    for (const menu of menus) {
+      if (menu.permission) {
+        permissions.add(menu.permission);
+      }
+    }
+
+    return [...permissions];
+  }
 
   async login(
     username: string,
@@ -54,37 +88,5 @@ export class AuthService {
       sub: payload.sub,
       tenantId: payload.tenantId,
     });
-  }
-
-  async getPermissionCodes(userId: number): Promise<string[]> {
-    if (userId === 1) {
-      return ['*:*:*'];
-    }
-
-    const userRoles = await this.em.find(SystemUserRole, { userId });
-    if (userRoles.length === 0) return [];
-
-    const roleIds = userRoles.map((ur: SystemUserRole) => ur.roleId);
-    const roleMenus = await this.em.find(SystemRoleMenu, {
-      roleId: { $in: roleIds },
-    });
-    if (roleMenus.length === 0) return [];
-
-    const menuIds = roleMenus.map((rm: SystemRoleMenu) => rm.menuId);
-    const menus = await this.em.find(SystemMenu, {
-      id: { $in: menuIds },
-      type: 2,
-      status: 0,
-      deleted: false,
-    });
-
-    const permissions = new Set<string>();
-    for (const menu of menus) {
-      if (menu.permission) {
-        permissions.add(menu.permission);
-      }
-    }
-
-    return [...permissions];
   }
 }

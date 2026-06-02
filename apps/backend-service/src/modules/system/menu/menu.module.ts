@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+
 import { SystemMenuController } from './menu.controller.js';
 import { SystemMenuService } from './menu.service.js';
 

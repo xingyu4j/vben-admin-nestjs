@@ -10,17 +10,17 @@
     "start:prod": "node dist/main.js"
   },
   "dependencies": {
-    "@vben/server": "workspace:*",
-    "@vben/server-types": "workspace:*",
     "@nestjs/common": "catalog:",
+    "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/platform-express": "catalog:",
     "@nestjs/swagger": "catalog:",
-    "@nestjs/config": "catalog:",
-    "class-validator": "catalog:",
+    "@vben/server": "workspace:*",
+    "@vben/server-types": "workspace:*",
     "class-transformer": "catalog:",
-    "rxjs": "catalog:",
-    "reflect-metadata": "catalog:"
+    "class-validator": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:"
   },
   "devDependencies": {
     "@nestjs/cli": "catalog:",

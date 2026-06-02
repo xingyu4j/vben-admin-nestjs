@@ -6,6 +6,14 @@ import * as bcrypt from 'bcrypt';
 export class AuthService {
   constructor(private readonly jwtService: JwtService) {}
 
+  async comparePassword(plain: string, hashed: string): Promise<boolean> {
+    return bcrypt.compare(plain, hashed);
+  }
+
+  async hashPassword(plain: string): Promise<string> {
+    return bcrypt.hash(plain, 10);
+  }
+
   signAccessToken(payload: { sub: number; tenantId?: number }): string {
     return this.jwtService.sign(payload);
   }
@@ -16,13 +24,5 @@ export class AuthService {
 
   async verifyToken(token: string): Promise<any> {
     return this.jwtService.verify(token);
-  }
-
-  async hashPassword(plain: string): Promise<string> {
-    return bcrypt.hash(plain, 10);
-  }
-
-  async comparePassword(plain: string, hashed: string): Promise<boolean> {
-    return bcrypt.compare(plain, hashed);
   }
 }

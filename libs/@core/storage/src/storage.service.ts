@@ -1,26 +1,27 @@
+import { Readable } from 'node:stream';
+
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import {
-  S3Client,
-  PutObjectCommand,
-  GetObjectCommand,
-  DeleteObjectCommand,
-  HeadObjectCommand,
-} from '@aws-sdk/client-s3';
-import { Readable } from 'stream';
 
 export interface UploadResult {
   key: string;
-  url: string;
-  size: number;
   mimetype: string;
+  size: number;
+  url: string;
 }
 
 @Injectable()
 export class StorageService {
-  private readonly logger = new Logger(StorageService.name);
-  private readonly client: S3Client;
   private readonly bucket: string;
+  private readonly client: S3Client;
+  private readonly logger = new Logger(StorageService.name);
   private readonly publicUrl: string;
 
   constructor(private readonly config: ConfigService) {
@@ -36,6 +37,42 @@ export class StorageService {
         secretAccessKey: config.get('S3_SECRET_KEY', ''),
       },
     });
+  }
+
+  /** 删除文件 */
+  async delete(key: string): Promise<void> {
+    await this.client.send(
+      new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
+    );
+    this.logger.log(`File deleted: ${key}`);
+  }
+
+  /** 下载文件 */
+  async download(key: string): Promise<Readable> {
+    const result = await this.client.send(
+      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+    );
+    return result.Body as Readable;
+  }
+
+  /** 检查文件是否存在 */
+  async exists(key: string): Promise<boolean> {
+    try {
+      await this.client.send(
+        new HeadObjectCommand({ Bucket: this.bucket, Key: key }),
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** 获取文件 URL */
+  getUrl(key: string): string {
+    if (this.publicUrl) {
+      return `${this.publicUrl}/${key}`;
+    }
+    return `${this.config.get('S3_ENDPOINT')}/${this.bucket}/${key}`;
   }
 
   /**
@@ -65,41 +102,5 @@ export class StorageService {
     this.logger.log(`File uploaded: ${key}`);
 
     return { key, url, size: 0, mimetype };
-  }
-
-  /** 下载文件 */
-  async download(key: string): Promise<Readable> {
-    const result = await this.client.send(
-      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
-    );
-    return result.Body as Readable;
-  }
-
-  /** 删除文件 */
-  async delete(key: string): Promise<void> {
-    await this.client.send(
-      new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
-    );
-    this.logger.log(`File deleted: ${key}`);
-  }
-
-  /** 检查文件是否存在 */
-  async exists(key: string): Promise<boolean> {
-    try {
-      await this.client.send(
-        new HeadObjectCommand({ Bucket: this.bucket, Key: key }),
-      );
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  /** 获取文件 URL */
-  getUrl(key: string): string {
-    if (this.publicUrl) {
-      return `${this.publicUrl}/${key}`;
-    }
-    return `${this.config.get('S3_ENDPOINT')}/${this.bucket}/${key}`;
   }
 }

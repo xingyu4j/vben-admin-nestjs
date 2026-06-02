@@ -8,9 +8,9 @@
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/swagger": "catalog:",
-    "class-validator": "catalog:",
     "class-transformer": "catalog:",
-    "rxjs": "catalog:",
-    "reflect-metadata": "catalog:"
+    "class-validator": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:"
   }
 }

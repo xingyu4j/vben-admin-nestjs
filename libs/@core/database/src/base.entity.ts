@@ -9,11 +9,20 @@ import { PrimaryKey, Property } from '@mikro-orm/core';
  * - tinyint → MySQL: TINYINT, PostgreSQL: SMALLINT（MikroORM 自动映射）
  */
 export abstract class BaseEntity {
-  @PrimaryKey({ type: 'bigint', autoincrement: true })
-  id!: number;
+  @Property({ type: 'bigint', nullable: true })
+  createBy?: number;
 
   @Property({ type: 'datetime', defaultRaw: 'now()' })
   createTime!: Date;
+
+  @Property({ type: 'tinyint', default: 0 })
+  deleted!: boolean;
+
+  @PrimaryKey({ type: 'bigint', autoincrement: true })
+  id!: number;
+
+  @Property({ type: 'bigint', nullable: true })
+  updateBy?: number;
 
   @Property({
     type: 'datetime',
@@ -21,13 +30,4 @@ export abstract class BaseEntity {
     onUpdate: () => new Date(),
   })
   updateTime!: Date;
-
-  @Property({ type: 'bigint', nullable: true })
-  createBy?: number;
-
-  @Property({ type: 'bigint', nullable: true })
-  updateBy?: number;
-
-  @Property({ type: 'tinyint', default: 0 })
-  deleted!: boolean;
 }

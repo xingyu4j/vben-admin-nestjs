@@ -1,6 +1,7 @@
-import { Global, Module } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+
 import { DatabaseType } from './database.interface.js';
 
 /**

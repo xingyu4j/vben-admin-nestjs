@@ -1,16 +1,36 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/core';
 import { BusinessException, GlobalErrorCode } from '@vben/server';
-import { SystemMenu } from './menu.entity.js';
-import { SystemUserRole } from '../role/user-role.entity.js';
+import { EntityManager } from '@vben/server';
+
+import { Injectable, Logger } from '@nestjs/common';
+
 import { SystemRoleMenu } from '../role/role-menu.entity.js';
+import { SystemUserRole } from '../role/user-role.entity.js';
 import { CreateMenuDTO, UpdateMenuDTO } from './dto/menu.dto.js';
+import { SystemMenu } from './menu.entity.js';
 
 @Injectable()
 export class SystemMenuService {
   private readonly logger = new Logger(SystemMenuService.name);
 
   constructor(private readonly em: EntityManager) {}
+
+  async create(dto: CreateMenuDTO): Promise<void> {
+    const menu = this.em.create(SystemMenu, dto);
+    await this.em.persist(menu).flush();
+  }
+
+  async delete(id: number): Promise<void> {
+    const menu = await this.em.findOne(SystemMenu, { id, deleted: false });
+    if (!menu) {
+      BusinessException.throw(GlobalErrorCode.BAD_REQUEST);
+    }
+    menu.deleted = true;
+    await this.em.flush();
+  }
+
+  async getById(id: number): Promise<null | SystemMenu> {
+    return this.em.findOne(SystemMenu, { id, deleted: false });
+  }
 
   async getList(): Promise<SystemMenu[]> {
     const menus = await this.em.find(
@@ -57,36 +77,6 @@ export class SystemMenuService {
     return this.buildTree(menus.filter((m) => m.type !== 2));
   }
 
-  async getById(id: number): Promise<SystemMenu | null> {
-    return this.em.findOne(SystemMenu, { id, deleted: false });
-  }
-
-  async create(dto: CreateMenuDTO): Promise<void> {
-    const menu = this.em.create(SystemMenu, dto);
-    await this.em.persistAndFlush(menu);
-  }
-
-  async update(dto: UpdateMenuDTO): Promise<void> {
-    const menu = await this.em.findOne(SystemMenu, {
-      id: dto.id,
-      deleted: false,
-    });
-    if (!menu) {
-      BusinessException.throw(GlobalErrorCode.BAD_REQUEST);
-    }
-    this.em.assign(menu, dto);
-    await this.em.flush();
-  }
-
-  async delete(id: number): Promise<void> {
-    const menu = await this.em.findOne(SystemMenu, { id, deleted: false });
-    if (!menu) {
-      BusinessException.throw(GlobalErrorCode.BAD_REQUEST);
-    }
-    menu.deleted = true;
-    await this.em.flush();
-  }
-
   async isNameExists(name: string, excludeId?: number): Promise<boolean> {
     const where: any = { name, deleted: false };
     if (excludeId) {
@@ -105,6 +95,18 @@ export class SystemMenuService {
     return count > 0;
   }
 
+  async update(dto: UpdateMenuDTO): Promise<void> {
+    const menu = await this.em.findOne(SystemMenu, {
+      id: dto.id,
+      deleted: false,
+    });
+    if (!menu) {
+      BusinessException.throw(GlobalErrorCode.BAD_REQUEST);
+    }
+    this.em.assign(menu, dto);
+    await this.em.flush();
+  }
+
   private buildTree(menus: SystemMenu[]): SystemMenu[] {
     const map = new Map<number, SystemMenu & { children: SystemMenu[] }>();
     const roots: (SystemMenu & { children: SystemMenu[] })[] = [];
@@ -116,7 +118,7 @@ export class SystemMenuService {
 
     // Build tree
     for (const menu of menus) {
-      const node = map.get(menu.id)!;
+      const node = map.get(menu.id);
       if (menu.parentId === 0) {
         roots.push(node);
       } else {

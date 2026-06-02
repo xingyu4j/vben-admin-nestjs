@@ -11,11 +11,11 @@ export class CommonResult<T = any> {
     this.message = message;
   }
 
-  static success<T>(data: T): CommonResult<T> {
-    return new CommonResult<T>(0, data, null, 'ok');
-  }
-
   static error(message: string, error?: any): CommonResult<null> {
     return new CommonResult<null>(-1, null, error || message, message);
+  }
+
+  static success<T>(data: T): CommonResult<T> {
+    return new CommonResult<T>(0, data, null, 'ok');
   }
 }

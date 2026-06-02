@@ -5,11 +5,11 @@
   "type": "module",
   "main": "./src/index.ts",
   "dependencies": {
-    "@nestjs/common": "catalog:",
-    "@nestjs/config": "catalog:",
     "@mikro-orm/core": "catalog:",
-    "@mikro-orm/nestjs": "catalog:",
     "@mikro-orm/mysql": "catalog:",
-    "@mikro-orm/postgresql": "catalog:"
+    "@mikro-orm/nestjs": "catalog:",
+    "@mikro-orm/postgresql": "catalog:",
+    "@nestjs/common": "catalog:",
+    "@nestjs/config": "catalog:"
   }
 }

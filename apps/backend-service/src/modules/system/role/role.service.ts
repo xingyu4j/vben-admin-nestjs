@@ -1,15 +1,55 @@
+import { BusinessException, GlobalErrorCode, PageResult } from '@vben/server';
+import { EntityManager, FilterQuery } from '@vben/server';
+
 import { Injectable, Logger } from '@nestjs/common';
-import { EntityManager, FilterQuery } from '@mikro-orm/core';
-import { PageResult, BusinessException, GlobalErrorCode } from '@vben/server';
-import { SystemRole } from './role.entity.js';
+
+import { CreateRoleDTO, QueryRoleDTO, UpdateRoleDTO } from './dto/role.dto.js';
 import { SystemRoleMenu } from './role-menu.entity.js';
-import { QueryRoleDTO, CreateRoleDTO, UpdateRoleDTO } from './dto/role.dto.js';
+import { SystemRole } from './role.entity.js';
 
 @Injectable()
 export class SystemRoleService {
   private readonly logger = new Logger(SystemRoleService.name);
 
   constructor(private readonly em: EntityManager) {}
+
+  async create(dto: CreateRoleDTO): Promise<void> {
+    const { menuIds, ...roleData } = dto;
+    const role = this.em.create(SystemRole, roleData);
+    await this.em.persistAndFlush(role);
+
+    if (menuIds && menuIds.length > 0) {
+      await this.saveRoleMenus(role.id, menuIds);
+    }
+  }
+
+  async delete(id: number): Promise<void> {
+    const role = await this.em.findOne(SystemRole, { id, deleted: false });
+    if (!role) {
+      BusinessException.throw(GlobalErrorCode.SYSTEM_ROLE_NOT_EXISTS);
+    }
+    role.deleted = true;
+    await this.em.flush();
+
+    // Remove role-menu relations
+    const roleMenus = await this.em.find(SystemRoleMenu, { roleId: id });
+    if (roleMenus.length > 0) {
+      this.em.remove(roleMenus);
+      await this.em.flush();
+    }
+  }
+
+  async getById(
+    id: number,
+  ): Promise<null | { menuIds: number[]; role: SystemRole }> {
+    const role = await this.em.findOne(SystemRole, { id, deleted: false });
+    if (!role) return null;
+
+    const roleMenus = await this.em.find(SystemRoleMenu, { roleId: id });
+    const menuIds = roleMenus.map((rm) => rm.menuId);
+
+    return { role, menuIds };
+  }
 
   async getPage(query: QueryRoleDTO): Promise<PageResult<SystemRole>> {
     const where: FilterQuery<SystemRole> = { deleted: false };
@@ -33,26 +73,12 @@ export class SystemRoleService {
     return new PageResult(items, total);
   }
 
-  async getById(
-    id: number,
-  ): Promise<{ role: SystemRole; menuIds: number[] } | null> {
-    const role = await this.em.findOne(SystemRole, { id, deleted: false });
-    if (!role) return null;
-
-    const roleMenus = await this.em.find(SystemRoleMenu, { roleId: id });
-    const menuIds = roleMenus.map((rm) => rm.menuId);
-
-    return { role, menuIds };
-  }
-
-  async create(dto: CreateRoleDTO): Promise<void> {
-    const { menuIds, ...roleData } = dto;
-    const role = this.em.create(SystemRole, roleData);
-    await this.em.persistAndFlush(role);
-
-    if (menuIds && menuIds.length > 0) {
-      await this.saveRoleMenus(role.id, menuIds);
-    }
+  async getSimpleList(): Promise<SystemRole[]> {
+    return this.em.find(
+      SystemRole,
+      { status: 0, deleted: false },
+      { orderBy: { sort: 'asc', id: 'asc' } },
+    );
   }
 
   async update(dto: UpdateRoleDTO): Promise<void> {
@@ -81,30 +107,6 @@ export class SystemRoleService {
         await this.saveRoleMenus(dto.id, menuIds);
       }
     }
-  }
-
-  async delete(id: number): Promise<void> {
-    const role = await this.em.findOne(SystemRole, { id, deleted: false });
-    if (!role) {
-      BusinessException.throw(GlobalErrorCode.SYSTEM_ROLE_NOT_EXISTS);
-    }
-    role.deleted = true;
-    await this.em.flush();
-
-    // Remove role-menu relations
-    const roleMenus = await this.em.find(SystemRoleMenu, { roleId: id });
-    if (roleMenus.length > 0) {
-      this.em.remove(roleMenus);
-      await this.em.flush();
-    }
-  }
-
-  async getSimpleList(): Promise<SystemRole[]> {
-    return this.em.find(
-      SystemRole,
-      { status: 0, deleted: false },
-      { orderBy: { sort: 'asc', id: 'asc' } },
-    );
   }
 
   private async saveRoleMenus(
