@@ -124,7 +124,7 @@ export class SystemUser extends BaseEntity {
 
 ```
 GET    /api/system/user/page           分页查询
-GET    /api/system/user/:id            详情
+GET    /api/system/user/get/:id        详情
 POST   /api/system/user/create         创建
 PUT    /api/system/user/update         更新
 DELETE /api/system/user/delete/:id     删除
@@ -186,7 +186,7 @@ GET    /api/user/info                  获取当前用户信息（Vben 必需）
 
 ```
 GET    /api/system/role/page           分页查询
-GET    /api/system/role/:id            详情（含 menuIds）
+GET    /api/system/role/get/:id        详情（含 menuIds）
 POST   /api/system/role/create         创建
 PUT    /api/system/role/update         更新
 DELETE /api/system/role/delete/:id     删除
@@ -217,7 +217,7 @@ GET    /api/system/role/simple-list    简单列表
 
 ```
 GET    /api/system/menu/list           列表（树形，管理用）
-GET    /api/system/menu/:id            详情
+GET    /api/system/menu/get/:id        详情
 POST   /api/system/menu/create         创建
 PUT    /api/system/menu/update         更新
 DELETE /api/system/menu/delete/:id     删除
@@ -326,7 +326,7 @@ GET    /api/menu/all                   前端路由菜单（Vben 格式）
 
 ```
 GET    /api/system/dept/list           列表（树形）
-GET    /api/system/dept/:id            详情
+GET    /api/system/dept/get/:id        详情
 POST   /api/system/dept/create         创建
 PUT    /api/system/dept/update         更新
 DELETE /api/system/dept/delete/:id     删除
@@ -389,7 +389,7 @@ DELETE /api/system/config/delete/:id   删除
 
 ```
 GET    /api/system/notice/page         分页查询
-GET    /api/system/notice/:id          详情
+GET    /api/system/notice/get/:id      详情
 POST   /api/system/notice/create       创建
 PUT    /api/system/notice/update       更新
 DELETE /api/system/notice/delete/:id   删除
@@ -442,9 +442,9 @@ GET    /api/infra/file/:id             下载文件
 | `api/core/user.ts` | `getUserInfoApi` | `GET /api/user/info` | P0 |
 | `api/core/menu.ts` | `getAllMenusApi` | `GET /api/menu/all` | P0 |
 | `api/system/menu.ts` | `getMenuList` | `GET /api/system/menu/list` | P0 |
-| `api/system/menu.ts` | `createMenu` | `POST /api/system/menu` | P0 |
-| `api/system/menu.ts` | `updateMenu` | `PUT /api/system/menu/:id` | P0 |
-| `api/system/menu.ts` | `deleteMenu` | `DELETE /api/system/menu/:id` | P0 |
+| `api/system/menu.ts` | `createMenu` | `POST /api/system/menu/create` | P0 |
+| `api/system/menu.ts` | `updateMenu` | `PUT /api/system/menu/update` | P0 |
+| `api/system/menu.ts` | `deleteMenu` | `DELETE /api/system/menu/delete/:id` | P0 |
 
 ---
 
