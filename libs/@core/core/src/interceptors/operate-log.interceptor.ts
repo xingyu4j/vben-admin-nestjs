@@ -30,17 +30,17 @@ export class OperateLogInterceptor implements NestInterceptor {
     );
     if (!logOptions) return next.handle();
 
-    const request = context.switchToHttp().getRequest();
+    const _request = context.switchToHttp().getRequest();
     const startTime = Date.now();
 
     return next.handle().pipe(
       tap({
         next: () => {
-          const duration = Date.now() - startTime;
+          const _duration = Date.now() - startTime;
           // TODO: 异步写入 system_operate_log 表
         },
         error: () => {
-          const duration = Date.now() - startTime;
+          const _duration = Date.now() - startTime;
           // TODO: 记录失败日志
         },
       }),

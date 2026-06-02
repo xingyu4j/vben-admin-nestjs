@@ -5,7 +5,7 @@
   "type": "module",
   "main": "./src/index.ts",
   "dependencies": {
-    "@nestjs/common": "workspace:*",
+    "@nestjs/common": "catalog:",
     "@vben-core/server-auth": "workspace:*",
     "@vben-core/server-core": "workspace:*",
     "@vben-core/server-database": "workspace:*",

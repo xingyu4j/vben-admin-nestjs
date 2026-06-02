@@ -79,6 +79,14 @@ export class SystemRoleService {
     return new PageResult(items, total);
   }
 
+  async getSimpleList(): Promise<SystemRole[]> {
+    return this.em.find(
+      SystemRole,
+      { status: 0, deleted: false },
+      { orderBy: { sort: 'asc', id: 'asc' } },
+    );
+  }
+
   async update(dto: UpdateRoleDTO): Promise<void> {
     const role = await this.em.findOne(SystemRole, {
       id: dto.id,
