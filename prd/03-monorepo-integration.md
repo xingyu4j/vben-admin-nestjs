@@ -38,27 +38,27 @@ packages:
     "cache": false,
     "persistent": true
   },
-  "@shuduo-core/core#build": {
+  "@vben-core/server-core#build": {
     "dependsOn": ["^build"],
     "outputs": ["dist/**"]
   },
-  "@shuduo-core/database#build": {
+  "@vben-core/server-database#build": {
     "dependsOn": ["^build"],
     "outputs": ["dist/**"]
   },
-  "@shuduo-core/redis#build": {
+  "@vben-core/server-redis#build": {
     "dependsOn": ["^build"],
     "outputs": ["dist/**"]
   },
-  "@shuduo-core/auth#build": {
+  "@vben-core/server-auth#build": {
     "dependsOn": ["^build"],
     "outputs": ["dist/**"]
   },
-  "@shuduo-core/swagger#build": {
+  "@vben-core/server-swagger#build": {
     "dependsOn": ["^build"],
     "outputs": ["dist/**"]
   },
-  "@shuduo/server#build": { "dependsOn": ["^build"], "outputs": ["dist/**"] }
+  "@vben/server#build": { "dependsOn": ["^build"], "outputs": ["dist/**"] }
 }
 ```
 
@@ -99,10 +99,11 @@ DB_DEBUG=false
 REDIS_HOST=localhost
 REDIS_PORT=6379
 REDIS_PASSWORD=
-REDIS_DB=0
 
 # JWT
-JWT_SECRET=shuduo...n
+JWT_SECRET=shuduo-secret-change-me
+JWT_EXPIRES_IN=7200s
+
 # App
 PORT=3000
 ```
@@ -123,20 +124,7 @@ export default defineConfig({
 });
 ```
 
-## 7. 开发命令
-
-```bash
-# 启动后端
-pnpm dev:service
-
-# 启动前端（antdv-next）
-pnpm dev:antdv-next
-
-# 一起启动
-turbo-run dev
-```
-
-## 8. 目录创建清单
+## 7. 目录创建清单
 
 ```bash
 # libs/@core 内部核心包
@@ -153,4 +141,20 @@ mkdir -p libs/types/src
 # apps/backend-service
 mkdir -p apps/backend-service/src/modules/{auth,system/{user,role,menu,dept,dict,config,notice,log},infra/file}
 mkdir -p apps/backend-service/database/{migrations,seeds}
+```
+
+## 8. 开发命令
+
+```bash
+# 安装依赖
+pnpm install
+
+# 启动后端
+pnpm dev:service
+
+# 启动前端（antdv-next）
+pnpm dev:antdv-next
+
+# 构建后端
+pnpm build:service
 ```

@@ -1,6 +1,16 @@
 # system 模块 — 系统管理
 
-> 对应 ruoyi 的 yudao-module-system。前期只做核心子模块。
+> 对应 ruoyi 的 yudao-module-system。前期只做核心子模块。 **字段命名原则：以数据库为准，前端适配后端。不做字段名转换。**
+
+## 字段约定
+
+| 项目         | 规则                                                       |
+| ------------ | ---------------------------------------------------------- |
+| `id`         | number（bigint），不做 string 转换                         |
+| `parent_id`  | 数据库字段名，后端返回 `parentId`（驼峰），不叫 `pid`      |
+| `permission` | 权限标识字段，不叫 `authCode`                              |
+| `status`     | `0`=启用, `1`=禁用。前端适配，不做反转                     |
+| `type`       | 数字类型：`0`=目录, `1`=菜单, `2`=按钮。前端用字典映射显示 |
 
 ## 模块概览
 
@@ -59,7 +69,7 @@ GET  /api/auth/codes          获取权限码
 ```json
 {
   "code": 0,
-  "data": ["System:User:List", "System:User:Create", "Pm:Project:Query"],
+  "data": ["system:user:list", "system:user:create"],
   "error": null,
   "message": "ok"
 }
@@ -68,7 +78,7 @@ GET  /api/auth/codes          获取权限码
 **后端逻辑：**
 
 1. 从 JWT 解析 userId
-2. 用户 → 角色 → 菜单（type=button）→ 取 permission 字段
+2. 用户 → 角色 → 菜单（type=2 按钮）→ 取 `permission` 字段
 3. 超级管理员（id=1）返回 `["*:*:*"]`
 
 ---
@@ -77,9 +87,7 @@ GET  /api/auth/codes          获取权限码
 
 ### 数据库表：`system_user`
 
-现有表结构不需要修改。关键字段映射：
-
-| 数据库字段  | 类型         | 说明                  |
+| 字段        | 类型         | 说明                  |
 | ----------- | ------------ | --------------------- |
 | `id`        | bigint       | 主键                  |
 | `username`  | varchar(30)  | 用户名（唯一）        |
@@ -128,13 +136,13 @@ GET    /api/user/info                  获取当前用户信息（Vben 必需）
 
 ### GET /api/user/info — 关键接口
 
-**响应（必须匹配 Vben UserInfo 类型）：**
+**响应：**
 
 ```json
 {
   "code": 0,
   "data": {
-    "userId": "1",
+    "userId": 1,
     "username": "admin",
     "realName": "管理员",
     "avatar": "",
@@ -149,8 +157,8 @@ GET    /api/user/info                  获取当前用户信息（Vben 必需）
 
 **注意：**
 
-- `userId` 是 **string** 类型
-- `roles` 是角色 **code** 数组（不是 role name）
+- `userId` 是 **number** 类型（不做 string 转换）
+- `roles` 是角色 **code** 数组
 - `realName` 取 `nickname` 字段
 
 ---
@@ -163,7 +171,7 @@ GET    /api/user/info                  获取当前用户信息（Vben 必需）
 | --- | --- | --- |
 | `id` | bigint | 主键 |
 | `name` | varchar(30) | 角色名称 |
-| `code` | varchar(100) | 角色标识（如 "admin", "user"） |
+| `code` | varchar(100) | 角色标识（如 "admin"） |
 | `sort` | int | 排序 |
 | `data_scope` | tinyint | 数据范围 1=全部 2=自定义 3=本部门 4=本部门及以下 5=仅本人 |
 | `status` | tinyint | **0=启用 1=禁用** |
@@ -220,7 +228,7 @@ GET    /api/menu/all                   前端路由菜单（Vben 格式）
 
 ### GET /api/system/menu/list — 管理用
 
-返回数据库原始数据（树形），供菜单管理页面使用。
+返回数据库原始数据（树形），供菜单管理页面使用。**不做字段名转换。**
 
 **响应：**
 
@@ -229,13 +237,15 @@ GET    /api/menu/all                   前端路由菜单（Vben 格式）
   "code": 0,
   "data": [
     {
-      "id": "2",
-      "pid": "0",
+      "id": 2,
+      "parentId": 0,
       "name": "System",
       "path": "/system",
-      "type": "catalog",
-      "status": 1,
-      "authCode": "",
+      "type": 0,
+      "status": 0,
+      "permission": "",
+      "icon": "carbon:settings",
+      "sort": 9997,
       "meta": {
         "icon": "carbon:settings",
         "title": "system.title",
@@ -243,26 +253,27 @@ GET    /api/menu/all                   前端路由菜单（Vben 格式）
       },
       "children": [
         {
-          "id": "201",
-          "pid": "2",
+          "id": 201,
+          "parentId": 2,
           "name": "SystemMenu",
           "path": "/system/menu",
-          "type": "menu",
-          "status": 1,
-          "authCode": "System:Menu:List",
-          "meta": { "icon": "carbon:menu", "title": "system.menu.title" },
+          "type": 1,
+          "status": 0,
+          "permission": "system:menu:list",
+          "icon": "carbon:menu",
           "component": "/system/menu/list",
+          "meta": { "icon": "carbon:menu", "title": "system.menu.title" },
           "children": [
             {
-              "id": "20101",
-              "pid": "201",
+              "id": 20101,
+              "parentId": 201,
               "name": "SystemMenuCreate",
-              "type": "button",
-              "status": 1,
-              "authCode": "System:Menu:Create",
-              "meta": { "title": "common.create" },
+              "type": 2,
+              "status": 0,
+              "permission": "system:menu:create",
               "path": "",
-              "component": ""
+              "component": "",
+              "meta": { "title": "common.create" }
             }
           ]
         }
@@ -274,46 +285,25 @@ GET    /api/menu/all                   前端路由菜单（Vben 格式）
 }
 ```
 
-### 关键转换逻辑
-
-从数据库到 Vben 格式需要做以下转换：
-
-```typescript
-function convertMenu(dbMenu: DBMenu): VbenMenu {
-  return {
-    id: String(dbMenu.id), // number → string
-    pid: String(dbMenu.parentId), // parentId → pid
-    name: dbMenu.name,
-    path: dbMenu.path || '',
-    component: dbMenu.component || '',
-    type: convertType(dbMenu.type), // 0→catalog, 1→menu, 2→button
-    status: dbMenu.status === 0 ? 1 : 0, // 反转！0=启用→1, 1=禁用→0
-    authCode: dbMenu.permission || '', // permission → authCode
-    meta: {
-      title: dbMenu.title || '',
-      icon: dbMenu.icon || '',
-      order: dbMenu.sort,
-      // ... 其他 meta 字段从扩展表或默认值获取
-    },
-  };
-}
-
-function convertType(type: number): string {
-  const map = { 0: 'catalog', 1: 'menu', 2: 'button' };
-  return map[type] || 'menu';
-}
-```
-
 ### GET /api/menu/all — 前端路由用
 
-返回当前用户的菜单树（Vben 格式），前端直接用于生成路由。
+返回当前用户的菜单树，前端用于生成路由。
 
 **后端逻辑：**
 
-1. 超级管理员 → 返回全部启用菜单
+1. 超级管理员 → 返回全部启用菜单（`status = 0`）
 2. 普通用户 → 用户 → 角色 → 菜单（去重）
-3. 转换为 Vben 格式（status 反转、type 映射、permission → authCode）
+3. 只返回 `type = 0`（目录）和 `type = 1`（菜单）的项
 4. 返回树形结构
+5. **不做字段名转换**，前端自行处理 `type` 数字到类型的映射
+
+**前端适配要点（需修改 Vben 前端）：**
+
+- `type`: 数字 `0/1/2` → 前端用字典映射为 `catalog/menu/button`
+- `status`: `0`=启用, `1`=禁用 → 前端适配
+- `parentId` → 前端读 `parentId` 而非 `pid`
+- `permission` → 前端读 `permission` 而非 `authCode`
+- `id` → number 类型
 
 ---
 
@@ -395,8 +385,6 @@ DELETE /api/system/config/delete/:id   删除
 
 ## 8. notice 模块
 
-### 数据库表：`system_notice`
-
 ### API 接口
 
 ```
@@ -429,11 +417,10 @@ GET    /api/system/login-log/page      登录日志分页
 
 ### 子模块
 
-| 子模块  | 说明                         | 优先级 |
-| ------- | ---------------------------- | ------ |
-| file    | 文件上传（本地 + OSS）       | P1     |
-| job     | 定时任务（@nestjs/schedule） | P2     |
-| codegen | 代码生成器                   | P2     |
+| 子模块 | 说明                         | 优先级 |
+| ------ | ---------------------------- | ------ |
+| file   | 文件上传（本地 + OSS）       | P1     |
+| job    | 定时任务（@nestjs/schedule） | P2     |
 
 ### file API
 
@@ -458,9 +445,6 @@ GET    /api/infra/file/:id             下载文件
 | `api/system/menu.ts` | `createMenu` | `POST /api/system/menu` | P0 |
 | `api/system/menu.ts` | `updateMenu` | `PUT /api/system/menu/:id` | P0 |
 | `api/system/menu.ts` | `deleteMenu` | `DELETE /api/system/menu/:id` | P0 |
-| `api/system/dept.ts` | 类似 | 类似 | P0 |
-| `api/system/role.ts` | 类似 | 类似 | P0 |
-| `api/system/user.ts` | 类似 | 类似 | P0 |
 
 ---
 
@@ -468,19 +452,19 @@ GET    /api/infra/file/:id             下载文件
 
 ```
 Step 1:  auth 模块（login/logout/refresh/codes）
-         验证: web-antdv-next 能登录 → 跳转 → 显示用户信息
+         验证: web-antdv-next 能登录
 
-Step 2:  menu/all 接口
-         验证: 登录后左侧菜单正确显示
+Step 2:  /user/info + /menu/all
+         验证: 登录后用户信息和菜单显示
 
 Step 3:  system/menu CRUD + list
-         验证: 菜单管理页面可增删改查
+         验证: 菜单管理页面
 
-Step 4:  system/user CRUD + /user/info
+Step 4:  system/user CRUD
          验证: 用户管理页面
 
 Step 5:  system/role CRUD + 权限分配
-         验证: 角色管理页面 + 权限生效
+         验证: 角色管理 + 权限生效
 
 Step 6:  system/dept CRUD
          验证: 部门管理页面
@@ -495,4 +479,10 @@ Step 9:  infra/file 上传
          验证: 文件上传功能
 ```
 
-**每步验证通过后再进入下一步。**
+**每步验证通过后再进入下一步。前端需要配合修改的点：**
+
+1. `status` 字段：`0`=启用改为绿色标签，`1`=禁用改为红色标签
+2. `type` 字段：数字 `0/1/2` 用字典映射显示
+3. `parentId` 字段：读 `parentId` 而非 `pid`
+4. `permission` 字段：读 `permission` 而非 `authCode`
+5. `id` 字段：number 类型

@@ -15,10 +15,12 @@
 
 1. **数据库**: MySQL（对接现有 shuduo 库，不改表结构）
 2. **ORM**: MikroORM（Unit of Work + Filter 机制）
-3. **响应格式**: 直接使用 Vben 前端约定，不复用 ruoyi 的 CommonResult
+3. **响应格式**: 直接使用 Vben 前端约定（code=0 成功，data 字段）
 4. **权限模型**: RBAC，兼容 Vben 的权限码 + 路由菜单体系
-5. **不做 1:1 迁移**: 根据 NestJS 最佳实践重新设计，简化 ruoyi 中的冗余抽象
-6. **前期模块**: 只做 auth、system、infra，其他业务模块后续按需迁移
+5. **不做 1:1 迁移**: 根据 NestJS 最佳实践重新设计
+6. **前期模块**: 只做 auth、system、infra
+7. **字段命名**: 以数据库为准，前端适配后端，不做字段名转换
+8. **状态值**: `status = 0` 表示启用，`status = 1` 表示禁用，前端适配
 
 ## 目录结构
 
@@ -34,35 +36,43 @@ vben-admin-nestjs/
 │       │   ├── app.module.ts
 │       │   ├── main.ts
 │       │   └── modules/
-│       │       ├── auth/          # 认证模块（登录/登出/token 刷新）
+│       │       ├── auth/          # 认证模块
 │       │       ├── system/        # 系统管理（用户/角色/菜单/部门/字典/日志/配置/通知）
-│       │       └── infra/         # 基础设施（文件上传/定时任务/代码生成）
+│       │       └── infra/         # 基础设施（文件上传/定时任务）
 │       ├── database/
-│       │   ├── migrations/
-│       │   └── seeds/
 │       ├── package.json           # @vben/backend-service
 │       ├── nest-cli.json
 │       ├── tsconfig.json
 │       └── .env
 ├── libs/                          # 后端共享库
 │   ├── @core/                     # 内部核心（apps 不能直接引用）
-│   │   ├── core/                  # @shuduo-core/core — 通用工具、异常、响应格式
-│   │   ├── database/              # @shuduo-core/database — MikroORM 封装
-│   │   ├── redis/                 # @shuduo-core/redis — Redis 封装
-│   │   ├── auth/                  # @shuduo-core/auth — 认证核心（JWT 签发/验证）
-│   │   └── swagger/               # @shuduo-core/swagger — Swagger 配置
-│   ├── server/                    # @shuduo/server — 后端服务基座（聚合 @core，暴露给 apps）
-│   └── types/                     # @shuduo/types — 前后端 API 类型契约
+│   │   ├── core/                  # @vben-core/server-core — 通用工具、异常、响应、守卫
+│   │   ├── database/              # @vben-core/server-database — MikroORM 封装
+│   │   ├── redis/                 # @vben-core/server-redis — Redis 封装
+│   │   ├── auth/                  # @vben-core/server-auth — 认证核心
+│   │   └── swagger/               # @vben-core/server-swagger — Swagger 配置
+│   ├── server/                    # @vben/server — 服务基座（聚合 @core，暴露给 apps）
+│   └── types/                     # @vben/server-types — 前后端 API 类型契约
 ├── packages/                      # 前端共享包（不动）
 └── pnpm-workspace.yaml            # 新增 libs/*
 ```
 
+## 包命名规范
+
+| 层级 | 包名 | 示例 | 说明 |
+| --- | --- | --- | --- |
+| 内部核心 | `@vben-core/server-*` | `@vben-core/server-core`, `@vben-core/server-database` | 仅 libs 内部使用 |
+| 公共服务 | `@vben/server` | `@vben/server` | apps 可引用 |
+| API 类型 | `@vben/server-types` | `@vben/server-types` | 前后端共享 |
+| 前端应用 | `@vben/web-antdv-next` | — | 不变 |
+| 前端核心 | `@vben-core/*` | `@vben-core/shared` | 不变 |
+
 ## 包依赖规则
 
 ```
-apps/backend-service → @shuduo/server, @shuduo/types
+apps/backend-service → @vben/server, @vben/server-types
                         ↓
-libs/server → @shuduo-core/core, @shuduo-core/database, @shuduo-core/redis, @shuduo-core/auth, @shuduo-core/swagger
+libs/server → @vben-core/server-core, @vben-core/server-database, @vben-core/server-redis, @vben-core/server-auth, @vben-core/server-swagger
 libs/@core/* → 仅被 libs/server 和 libs/@core/* 之间互相引用
 libs/types → 无依赖，纯类型定义
 
@@ -71,15 +81,6 @@ libs/types → 无依赖，纯类型定义
 - apps/ 下的包不能引用 libs/@core/*
 - libs/@core/* 不能引用 libs/server（反向依赖禁止）
 ```
-
-## 命名规范
-
-| 层级 | 包名前缀 | 示例 | 说明 |
-| --- | --- | --- | --- |
-| 内部核心 | `@shuduo-core/` | `@shuduo-core/core`, `@shuduo-core/database` | 仅 libs 内部使用 |
-| 公共服务 | `@shuduo/` | `@shuduo/server`, `@shuduo/types` | apps 可引用 |
-| 前端应用 | `@vben/` | `@vben/web-antdv-next` | 不变 |
-| 前端共享 | `@vben-core/` | `@vben-core/shared` | 不变 |
 
 ## 响应格式约定（Vben 前端要求）
 
@@ -110,7 +111,7 @@ libs/types → 无依赖，纯类型定义
 
 2. GET /user/info (Authorization: Bearer ***   → { code: 0, data: UserInfo, message: "ok" }
 
-3. GET /auth/codes (Authorization: Bearer ***   → { code: 0, data: ["System:User:List", ...], message: "ok" }
+3. GET /auth/codes (Authorization: Bearer ***   → { code: 0, data: ["system:user:list", ...], message: "ok" }
 
 4. POST /auth/refresh (Cookie: refreshToken)
    → { code: 0, data: "new-access-token", message: "ok" }
@@ -123,95 +124,64 @@ libs/types → 无依赖，纯类型定义
 
 ```typescript
 {
-  userId: string,        // 用户 ID（string 类型！）
-  username: string,      // 用户名
-  realName: string,      // 真实姓名
-  avatar: string,        // 头像 URL
-  roles: string[],       // 角色标识列表 ["super", "admin"]
-  desc: string,          // 用户描述
-  homePath: string,      // 首页地址
-  token: string,         // accessToken（登录接口返回，/user/info 不需要）
+  userId: number,        // number 类型（不做 string 转换）
+  username: string,
+  realName: string,      // 取 nickname 字段
+  avatar: string,
+  roles: string[],       // 角色 code 数组 ["super", "admin"]
+  desc: string,
+  homePath: string,
 }
 ```
 
-## 菜单数据结构（Vben v5.8 格式）
+## 菜单数据结构
 
-**关键：** 菜单数据结构必须严格匹配 Vben 前端的 `SystemMenuApi.SystemMenu` 类型。
+**原则：以数据库字段为准，前端适配后端。不做字段名转换。**
 
 ```typescript
 interface SystemMenu {
-  id: string; // 菜单 ID（string 类型！）
-  pid: string; // 父级 ID
-  name: string; // 路由名称（唯一）
-  path: string; // 路由路径（必须以 / 开头）
-  component?: string; // 前端组件路径
+  id: number; // number 类型
+  parentId: number; // 父级 ID（0=顶级）
+  name: string; // 路由名称
+  path: string; // 路由路径
+  component?: string; // 组件路径
   redirect?: string;
-  type: 'catalog' | 'menu' | 'embedded' | 'link' | 'button';
-  status: 0 | 1; // 0=禁用 1=启用（注意：与 ruoyi 相反！）
-  authCode?: string; // 权限标识，如 "System:User:List"
+  type: number; // 0=目录 1=菜单 2=按钮
+  status: number; // 0=启用 1=禁用
+  permission?: string; // 权限标识（不叫 authCode）
+  icon?: string; // 图标
+  sort?: number; // 排序
+  visible?: number; // 是否可见
   meta?: {
-    title?: string; // 菜单标题（支持 i18n key）
-    icon?: string; // 图标
-    activeIcon?: string; // 激活图标
-    activePath?: string; // 激活路径
-    order?: number; // 排序
-    affixTab?: boolean; // 固定标签页
-    affixTabOrder?: number;
-    badge?: string; // 角标
-    badgeType?: 'dot' | 'normal';
-    badgeVariants?:
-      | 'default'
-      | 'destructive'
-      | 'primary'
-      | 'success'
-      | 'warning';
-    keepAlive?: boolean; // 缓存页面
-    hideInMenu?: boolean; // 菜单中隐藏
+    title?: string;
+    icon?: string;
+    order?: number;
+    affixTab?: boolean;
+    keepAlive?: boolean;
+    hideInMenu?: boolean;
     hideChildrenInMenu?: boolean;
     hideInBreadcrumb?: boolean;
     hideInTab?: boolean;
-    iframeSrc?: string; // iframe 地址（embedded 类型）
-    link?: string; // 外链地址（link 类型）
-    maxNumOfOpenTab?: number;
-    noBasicLayout?: boolean;
-    openInNewWindow?: boolean;
-    query?: Record<string, any>;
+    badge?: string;
+    badgeType?: 'dot' | 'normal';
+    badgeVariants?: string;
+    iframeSrc?: string;
+    link?: string;
   };
   children?: SystemMenu[];
 }
 ```
-
-### 数据库 status 映射
-
-| 数据库字段   | Vben 前端          | 说明                          |
-| ------------ | ------------------ | ----------------------------- |
-| `status = 0` | `status: 1` (启用) | **ruoyi 0=启用，Vben 1=启用** |
-| `status = 1` | `status: 0` (禁用) | **必须转换！**                |
-
-### type 映射
-
-| 数据库 (ruoyi) | Vben 前端 |
-| -------------- | --------- |
-| 0 (目录)       | `catalog` |
-| 1 (菜单)       | `menu`    |
-| 2 (按钮)       | `button`  |
-
-### authCode 映射
-
-| 数据库 (ruoyi)    | Vben 前端       |
-| ----------------- | --------------- |
-| `permission` 字段 | `authCode` 字段 |
 
 ## 技术栈
 
 | 组件   | 包名                                | 说明                |
 | ------ | ----------------------------------- | ------------------- |
 | 框架   | NestJS 10.x                         | 模块化后端框架      |
-| ORM    | `@shuduo-core/database`             | MikroORM 6.x 封装   |
+| ORM    | `@vben-core/server-database`        | MikroORM 6.x 封装   |
 | 数据库 | MySQL 8.x                           | 对接现有 shuduo 库  |
-| 认证   | `@shuduo-core/auth`                 | JWT + Refresh Token |
-| Redis  | `@shuduo-core/redis`                | ioredis 封装        |
-| 文档   | `@shuduo-core/swagger`              | OpenAPI 3.0         |
+| 认证   | `@vben-core/server-auth`            | JWT + Refresh Token |
+| Redis  | `@vben-core/server-redis`           | ioredis 封装        |
+| 文档   | `@vben-core/server-swagger`         | OpenAPI 3.0         |
 | 校验   | class-validator + class-transformer | DTO 校验            |
 | 日志   | nestjs-pino                         | 结构化日志          |
 | 配置   | @nestjs/config                      | .env 管理           |

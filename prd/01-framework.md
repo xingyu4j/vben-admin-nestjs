@@ -1,72 +1,44 @@
 # libs/@core — 内部核心库设计
 
-> 对应 ruoyi 的 yudao-framework starter 体系。每个核心能力独立一个包，参考 packages/@core 的组织方式。
+> 对应 ruoyi 的 yudao-framework starter 体系。每个核心能力独立一个包，统一使用 `@vben-core/server-*` 命名。
 
 ## 包结构总览
 
 ```
 libs/@core/
-├── core/                  # @shuduo-core/core
+├── core/                  # @vben-core/server-core
 │   └── src/
 │       ├── common/        # 响应格式、分页、错误码、业务异常
 │       ├── guards/        # 权限守卫
 │       ├── decorators/    # 自定义装饰器
 │       ├── interceptors/  # 操作日志拦截器
 │       └── filters/       # 全局异常过滤器
-├── database/              # @shuduo-core/database
+├── database/              # @vben-core/server-database
 │   └── src/
-│       ├── base.entity.ts # 基础实体（审计字段）
+│       ├── base.entity.ts
 │       └── database.module.ts
-├── redis/                 # @shuduo-core/redis
+├── redis/                 # @vben-core/server-redis
 │   └── src/
 │       ├── redis.module.ts
 │       └── redis.service.ts
-├── auth/                  # @shuduo-core/auth
+├── auth/                  # @vben-core/server-auth
 │   └── src/
 │       ├── auth.module.ts
 │       ├── auth.service.ts
 │       ├── jwt.strategy.ts
 │       └── jwt-auth.guard.ts
-└── swagger/               # @shuduo-core/swagger
+└── swagger/               # @vben-core/server-swagger
     └── src/
-        └── swagger.module.ts
+        └── setup-swagger.ts
 ```
 
-## 1. @shuduo-core/core
+---
+
+## 1. @vben-core/server-core
 
 **职责：** 通用工具、响应格式、异常体系、权限守卫、装饰器。
 
-### 目录结构
-
-```
-libs/@core/core/src/
-├── index.ts
-├── common/
-│   ├── index.ts
-│   ├── common-result.ts       # 统一响应包装
-│   ├── page-param.ts          # 分页参数
-│   ├── page-result.ts         # 分页结果
-│   ├── error-code.ts          # 错误码定义
-│   └── business.exception.ts  # 业务异常
-├── guards/
-│   ├── index.ts
-│   └── permission.guard.ts    # 权限校验守卫
-├── decorators/
-│   ├── index.ts
-│   ├── public.decorator.ts    # 跳过认证
-│   ├── permission.decorator.ts # 权限标记
-│   ├── current-user.decorator.ts # 获取当前用户
-│   └── api-pager.decorator.ts # Swagger 分页参数
-├── interceptors/
-│   ├── index.ts
-│   ├── transform.interceptor.ts  # 响应格式转换
-│   └── operate-log.interceptor.ts # 操作日志
-└── filters/
-    ├── index.ts
-    └── global-exception.filter.ts # 全局异常处理
-```
-
-### common-result.ts
+### common/common-result.ts
 
 ```typescript
 export class CommonResult<T = any> {
@@ -92,7 +64,7 @@ export class CommonResult<T = any> {
 }
 ```
 
-### page-param.ts
+### common/page-param.ts
 
 ```typescript
 export class PageParam {
@@ -113,13 +85,12 @@ export class PageParam {
 }
 ```
 
-### page-result.ts
+### common/page-result.ts
 
 ```typescript
 export class PageResult<T> {
   items: T[];
   total: number;
-
   constructor(items: T[], total: number) {
     this.items = items;
     this.total = total;
@@ -127,7 +98,7 @@ export class PageResult<T> {
 }
 ```
 
-### error-code.ts
+### common/error-code.ts
 
 ```typescript
 export interface ErrorCode {
@@ -150,7 +121,7 @@ export const GlobalErrorCode = {
 } as const;
 ```
 
-### business.exception.ts
+### common/business.exception.ts
 
 ```typescript
 export class BusinessException extends HttpException {
@@ -165,7 +136,7 @@ export class BusinessException extends HttpException {
 }
 ```
 
-### transform.interceptor.ts
+### interceptors/transform.interceptor.ts
 
 ```typescript
 @Injectable()
@@ -178,29 +149,30 @@ export class TransformInterceptor<T> implements NestInterceptor<T, any> {
 }
 ```
 
-### global-exception.filter.ts
+### filters/global-exception.filter.ts
 
 ```typescript
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
-    // BusinessException → code, message
-    // HttpException → 映射为 code -1
-    // 其他异常 → code -1, message '系统异常'
-    // 所有响应格式: { code, data: null, error, message }
+    // BusinessException → bizCode, message
+    // HttpException → code -1, message
+    // 其他 → code -1, '系统异常'
+    // 格式: { code, data: null, error, message }
   }
 }
 ```
 
-### permission.guard.ts
+### guards/permission.guard.ts
 
 ```typescript
 @Injectable()
 export class PermissionGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
-    // 从 @RequirePermission 装饰器读取权限字符串
+    // 从 @RequirePermission 装饰器读取 permission 字符串
     // 超级管理员（id=1）跳过
     // 检查 user.permissions 数组
+    // 匹配规则: p === '*:*:*' || p === requiredPermission
   }
 }
 ```
@@ -209,7 +181,7 @@ export class PermissionGuard implements CanActivate {
 
 ```typescript
 // @Public() — 跳过 JWT 认证
-// @RequirePermission('system:user:list') — 权限校验
+// @RequirePermission('system:user:list') — 权限校验（参数名是 permission，不是 authCode）
 // @CurrentUser() user: LoginUser — 获取当前用户
 // @ApiPager() — Swagger 分页参数
 ```
@@ -218,7 +190,7 @@ export class PermissionGuard implements CanActivate {
 
 ```json
 {
-  "name": "@shuduo-core/core",
+  "name": "@vben-core/server-core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -236,15 +208,13 @@ export class PermissionGuard implements CanActivate {
 
 ---
 
-## 2. @shuduo-core/database
+## 2. @vben-core/server-database
 
 **职责：** MikroORM 全局模块 + 基础实体。
 
 ### base.entity.ts
 
 ```typescript
-import { PrimaryKey, Property } from '@mikro-orm/core';
-
 export abstract class BaseEntity {
   @PrimaryKey({ type: 'bigint', autoincrement: true })
   id!: number;
@@ -302,7 +272,7 @@ export class DatabaseModule {}
 
 ```json
 {
-  "name": "@shuduo-core/database",
+  "name": "@vben-core/server-database",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -319,9 +289,9 @@ export class DatabaseModule {}
 
 ---
 
-## 3. @shuduo-core/redis
+## 3. @vben-core/server-redis
 
-**职责：** Redis 连接封装，供缓存、分布式锁等使用。
+**职责：** Redis 连接封装。
 
 ### redis.module.ts
 
@@ -331,14 +301,13 @@ export class DatabaseModule {}
   providers: [
     {
       provide: 'REDIS_CLIENT',
-      useFactory: (config: ConfigService) => {
-        return new Redis({
+      useFactory: (config: ConfigService) =>
+        new Redis({
           host: config.get('REDIS_HOST', 'localhost'),
           port: config.get<number>('REDIS_PORT', 6379),
           password: config.get('REDIS_PASSWORD', ''),
           db: config.get<number>('REDIS_DB', 0),
-        });
-      },
+        }),
       inject: [ConfigService],
     },
   ],
@@ -351,7 +320,7 @@ export class RedisModule {}
 
 ```json
 {
-  "name": "@shuduo-core/redis",
+  "name": "@vben-core/server-redis",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -366,7 +335,7 @@ export class RedisModule {}
 
 ---
 
-## 4. @shuduo-core/auth
+## 4. @vben-core/server-auth
 
 **职责：** JWT 认证、密码加密、Passport 策略。
 
@@ -406,47 +375,11 @@ export class AuthService {
 }
 ```
 
-### jwt.strategy.ts
-
-```typescript
-@Injectable()
-export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(config: ConfigService) {
-    super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      ignoreExpiration: false,
-      secretOrKey: config.get('JWT_SECRET', 'shuduo-secret'),
-    });
-  }
-  async validate(payload: { sub: number; tenantId?: number }) {
-    return { id: payload.sub, tenantId: payload.tenantId };
-  }
-}
-```
-
-### jwt-auth.guard.ts
-
-```typescript
-@Injectable()
-export class JwtAuthGuard extends AuthGuard('jwt') {
-  constructor(private reflector: Reflector) { super(); }
-  canActivate(context: ExecutionContext) {
-    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [...]);
-    if (isPublic) return true;
-    return super.canActivate(context);
-  }
-  handleRequest(err: any, user: any) {
-    if (err || !user) throw err || new UnauthorizedException('账号未登录');
-    return user;
-  }
-}
-```
-
 ### package.json
 
 ```json
 {
-  "name": "@shuduo-core/auth",
+  "name": "@vben-core/server-auth",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -471,11 +404,11 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 
 ---
 
-## 5. @shuduo-core/swagger
+## 5. @vben-core/server-swagger
 
 **职责：** Swagger 文档配置。
 
-### swagger.module.ts
+### setup-swagger.ts
 
 ```typescript
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -497,7 +430,7 @@ export function setupSwagger(app: INestApplication) {
 
 ```json
 {
-  "name": "@shuduo-core/swagger",
+  "name": "@vben-core/server-swagger",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -512,27 +445,21 @@ export function setupSwagger(app: INestApplication) {
 
 ## libs/server — 服务基座
 
-**职责：** 聚合所有 @core 包，暴露给 apps 使用。apps 只需引入 `@shuduo/server`。
+**职责：** 聚合所有 @core 包，暴露给 apps 使用。apps 只需引入 `@vben/server`。
 
 ### src/index.ts
 
 ```typescript
-// 重新导出所有 @core 包的内容
-export * from '@shuduo-core/core';
-export * from '@shuduo-core/database';
-export * from '@shuduo-core/redis';
-export * from '@shuduo-core/auth';
-export { setupSwagger } from '@shuduo-core/swagger';
+export * from '@vben-core/server-core';
+export * from '@vben-core/server-database';
+export * from '@vben-core/server-redis';
+export * from '@vben-core/server-auth';
+export { setupSwagger } from '@vben-core/server-swagger';
 ```
 
 ### src/server.module.ts
 
 ```typescript
-import { Global, Module } from '@nestjs/common';
-import { DatabaseModule } from '@shuduo-core/database';
-import { RedisModule } from '@shuduo-core/redis';
-import { AuthModule } from '@shuduo-core/auth';
-
 @Global()
 @Module({
   imports: [DatabaseModule, RedisModule, AuthModule],
@@ -545,49 +472,18 @@ export class ServerModule {}
 
 ```json
 {
-  "name": "@shuduo/server",
+  "name": "@vben/server",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "dependencies": {
-    "@shuduo-core/core": "workspace:*",
-    "@shuduo-core/database": "workspace:*",
-    "@shuduo-core/redis": "workspace:*",
-    "@shuduo-core/auth": "workspace:*",
-    "@shuduo-core/swagger": "workspace:*"
+    "@vben-core/server-core": "workspace:*",
+    "@vben-core/server-database": "workspace:*",
+    "@vben-core/server-redis": "workspace:*",
+    "@vben-core/server-auth": "workspace:*",
+    "@vben-core/server-swagger": "workspace:*"
   }
-}
-```
-
----
-
-## 全局注册顺序（main.ts）
-
-```typescript
-import {
-  ServerModule,
-  JwtAuthGuard,
-  PermissionGuard,
-  TransformInterceptor,
-  GlobalExceptionFilter,
-  setupSwagger,
-} from '@shuduo/server';
-
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  const reflector = app.get(Reflector);
-
-  app.setGlobalPrefix('api');
-  app.enableCors();
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
-  app.useGlobalGuards(new JwtAuthGuard(reflector));
-  app.useGlobalGuards(new PermissionGuard(reflector));
-  app.useGlobalInterceptors(new TransformInterceptor());
-  app.useGlobalFilters(new GlobalExceptionFilter());
-  setupSwagger(app);
-
-  await app.listen(3000);
 }
 ```
 
@@ -595,14 +491,14 @@ async function bootstrap() {
 
 ## 对应关系（ruoyi → NestJS）
 
-| ruoyi (Java) | @shuduo-core (NestJS) | 说明 |
+| ruoyi (Java) | @vben-core (NestJS) | 说明 |
 | --- | --- | --- |
-| yudao-common | @shuduo-core/core | 响应格式、异常、工具 |
-| yudao-spring-boot-starter-mybatis | @shuduo-core/database | ORM 封装 |
-| yudao-spring-boot-starter-redis | @shuduo-core/redis | Redis 封装 |
-| yudao-spring-boot-starter-security | @shuduo-core/auth | 认证核心 |
-| yudao-spring-boot-starter-web | @shuduo-core/core (interceptors/filters) | Web 基建 |
-| Swagger 配置 | @shuduo-core/swagger | API 文档 |
+| yudao-common | @vben-core/server-core | 响应格式、异常、工具 |
+| yudao-spring-boot-starter-mybatis | @vben-core/server-database | ORM 封装 |
+| yudao-spring-boot-starter-redis | @vben-core/server-redis | Redis 封装 |
+| yudao-spring-boot-starter-security | @vben-core/server-auth | 认证核心 |
+| yudao-spring-boot-starter-web | @vben-core/server-core (interceptors/filters) | Web 基建 |
+| Swagger 配置 | @vben-core/server-swagger | API 文档 |
 | CommonResult | CommonResult | 统一响应 |
 | BaseDO | BaseEntity | 审计字段 |
 | PageParam | PageParam | 分页参数 |
