@@ -15,13 +15,14 @@
 
 **后端（新增）：**
 
-- NestJS 10.x
-- MikroORM 6.x（MySQL）
+- NestJS 11.x
+- MikroORM 7.x（MySQL / PostgreSQL 双数据库支持）
 - @nestjs/passport + @nestjs/jwt（认证）
 - class-validator + class-transformer（校验）
 - @nestjs/swagger（API 文档）
 - nestjs-pino（日志）
 - ioredis（Redis）
+- @aws-sdk/client-s3（S3 文件存储）
 
 ## 目录结构
 
@@ -47,7 +48,8 @@ vben-admin-nestjs/
 │   │   ├── database/          # @vben-core/server-database
 │   │   ├── redis/             # @vben-core/server-redis
 │   │   ├── auth/              # @vben-core/server-auth
-│   │   └── swagger/           # @vben-core/server-swagger
+│   │   ├── swagger/           # @vben-core/server-swagger
+│   │   └── storage/           # @vben-core/server-storage（S3 文件存储）
 │   ├── server/                # @vben/server — apps 引用这个
 │   └── types/                 # @vben/server-types — API 类型
 ├── packages/                  # 前端共享包 — 不要修改

@@ -44,15 +44,19 @@ catalog:
   '@nestjs/terminus': ^11.1.1
   '@nestjs/cache-manager': ^3.1.2
 
-  # ===== 新增：后端 ORM =====
+  # ===== 新增：后端 ORM（多数据库） =====
   '@mikro-orm/core': ^7.1.3
   '@mikro-orm/nestjs': ^7.0.2
   '@mikro-orm/mysql': ^7.1.3
+  '@mikro-orm/postgresql': ^7.1.3
 
   # ===== 新增：后端认证/安全 =====
   passport: ^0.7.0
   passport-jwt: ^4.0.1
   bcrypt: ^6.0.0
+
+  # ===== 新增：后端文件存储 =====
+  '@aws-sdk/client-s3': ^3.800.0
 
   # ===== 新增：后端基础设施 =====
   ioredis: ^5.11.0
@@ -106,6 +110,10 @@ catalog:
     "outputs": ["dist/**"]
   },
   "@vben-core/server-swagger#build": {
+    "dependsOn": ["^build"],
+    "outputs": ["dist/**"]
+  },
+  "@vben-core/server-storage#build": {
     "dependsOn": ["^build"],
     "outputs": ["dist/**"]
   },
@@ -176,6 +184,7 @@ mkdir -p libs/@core/database/src
 mkdir -p libs/@core/redis/src
 mkdir -p libs/@core/auth/src
 mkdir -p libs/@core/swagger/src
+mkdir -p libs/@core/storage/src
 mkdir -p libs/server/src
 mkdir -p libs/types/src
 mkdir -p apps/backend-service/src/modules/{auth,system/{user,role,menu,dept,dict,config,notice,log},infra/file}

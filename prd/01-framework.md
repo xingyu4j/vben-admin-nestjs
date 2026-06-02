@@ -13,10 +13,11 @@ libs/@core/
 │       ├── decorators/    # 自定义装饰器
 │       ├── interceptors/  # 操作日志拦截器
 │       └── filters/       # 全局异常过滤器
-├── database/              # @vben-core/server-database
+├── database/              # @vben-core/server-database（多数据库：MySQL + PostgreSQL）
 │   └── src/
 │       ├── base.entity.ts
-│       └── database.module.ts
+│       ├── database.module.ts
+│       └── database.interface.ts   # 数据库配置接口
 ├── redis/                 # @vben-core/server-redis
 │   └── src/
 │       ├── redis.module.ts
@@ -27,9 +28,13 @@ libs/@core/
 │       ├── auth.service.ts
 │       ├── jwt.strategy.ts
 │       └── jwt-auth.guard.ts
-└── swagger/               # @vben-core/server-swagger
+├── swagger/               # @vben-core/server-swagger
+│   └── src/
+│       └── setup-swagger.ts
+└── storage/               # @vben-core/server-storage（S3 文件存储）
     └── src/
-        └── setup-swagger.ts
+        ├── storage.module.ts
+        └── storage.service.ts
 ```
 
 ---
@@ -333,15 +338,109 @@ export function ApiPager() {
 
 ---
 
-## 2. @vben-core/server-database
+## 2. @vben-core/server-database（多数据库支持）
 
-**职责：** MikroORM 全局模块 + 基础实体。
+**职责：** MikroORM 全局模块 + 基础实体，支持 MySQL 和 PostgreSQL 切换。
+
+### database.interface.ts
+
+```typescript
+import { MikroOrmModuleOptions } from '@mikro-orm/nestjs';
+
+/** 支持的数据库类型 */
+export type DatabaseType = 'mysql' | 'postgresql';
+
+/** 数据库配置 */
+export interface DatabaseConfig {
+  type: DatabaseType;
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+  dbName: string;
+  debug?: boolean;
+  timezone?: string;
+  charset?: string;
+}
+```
+
+### database.module.ts
+
+```typescript
+import { Global, Module } from '@nestjs/common';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { ConfigService } from '@nestjs/config';
+import { DatabaseType } from './database.interface';
+
+/**
+ * 数据库模块 — 支持 MySQL 和 PostgreSQL
+ *
+ * 通过环境变量 DB_TYPE 切换数据库类型：
+ * - DB_TYPE=mysql（默认）
+ * - DB_TYPE=postgresql
+ *
+ * MikroORM 会根据 type 自动选择对应的驱动：
+ * - mysql → @mikro-orm/mysql
+ * - postgresql → @mikro-orm/postgresql
+ */
+@Global()
+@Module({
+  imports: [
+    MikroOrmModule.forRootAsync({
+      useFactory: (config: ConfigService) => {
+        const dbType = config.get<DatabaseType>('DB_TYPE', 'mysql');
+
+        // 基础配置（两种数据库通用）
+        const baseConfig = {
+          host: config.get('DB_HOST', 'localhost'),
+          user: config.get('DB_USER', 'root'),
+          password: config.get('DB_PASS', ''),
+          dbName: config.get('DB_NAME', 'shuduo'),
+          entities: ['dist/**/*.entity.js'],
+          entitiesTs: ['src/**/*.entity.ts'],
+          debug: config.get('DB_DEBUG', 'false') === 'true',
+          autoLoadEntities: true,
+        };
+
+        // 数据库特定配置
+        if (dbType === 'postgresql') {
+          return {
+            ...baseConfig,
+            type: 'postgresql' as const,
+            port: config.get<number>('DB_PORT', 5432),
+            timezone: config.get('DB_TIMEZONE', '+08:00'),
+          };
+        }
+
+        // MySQL（默认）
+        return {
+          ...baseConfig,
+          type: 'mysql' as const,
+          port: config.get<number>('DB_PORT', 3306),
+          timezone: config.get('DB_TIMEZONE', '+08:00'),
+          charset: config.get('DB_CHARSET', 'utf8mb4'),
+        };
+      },
+      inject: [ConfigService],
+    }),
+  ],
+})
+export class DatabaseModule {}
+```
 
 ### base.entity.ts
 
 ```typescript
 import { PrimaryKey, Property } from '@mikro-orm/core';
 
+/**
+ * 基础实体 — 所有业务实体继承此类
+ *
+ * 审计字段兼容 MySQL 和 PostgreSQL：
+ * - bigint → MySQL: BIGINT, PostgreSQL: INT8
+ * - datetime → MySQL: DATETIME, PostgreSQL: TIMESTAMP
+ * - tinyint → MySQL: TINYINT, PostgreSQL: SMALLINT（MikroORM 自动映射）
+ */
 export abstract class BaseEntity {
   @PrimaryKey({ type: 'bigint', autoincrement: true })
   id!: number;
@@ -367,32 +466,33 @@ export abstract class BaseEntity {
 }
 ```
 
-### database.module.ts
+**类型兼容说明：**
 
-```typescript
-@Global()
-@Module({
-  imports: [
-    MikroOrmModule.forRootAsync({
-      useFactory: (config: ConfigService) => ({
-        type: 'mysql',
-        host: config.get('DB_HOST', 'localhost'),
-        port: config.get<number>('DB_PORT', 3306),
-        user: config.get('DB_USER', 'root'),
-        password: config.get('DB_PASS', ''),
-        dbName: config.get('DB_NAME', 'shuduo'),
-        entities: ['dist/**/*.entity.js'],
-        entitiesTs: ['src/**/*.entity.ts'],
-        debug: config.get('DB_DEBUG', 'false') === 'true',
-        timezone: '+08:00',
-        charset: 'utf8mb4',
-        autoLoadEntities: true,
-      }),
-      inject: [ConfigService],
-    }),
-  ],
-})
-export class DatabaseModule {}
+| 字段类型 | MySQL | PostgreSQL | MikroORM 统一写法 |
+| --- | --- | --- | --- |
+| 主键 | `BIGINT AUTO_INCREMENT` | `BIGSERIAL` | `@PrimaryKey({ type: 'bigint', autoincrement: true })` |
+| 时间戳 | `DATETIME` | `TIMESTAMP` | `@Property({ type: 'datetime' })` |
+| 布尔标志 | `TINYINT` | `SMALLINT` | `@Property({ type: 'tinyint' })` |
+| 字符串 | `VARCHAR(n)` | `VARCHAR(n)` | `@Property({ length: n })` |
+| 文本 | `TEXT` | `TEXT` | `@Property({ type: 'text' })` |
+| JSON | `JSON` | `JSONB` | `@Property({ type: 'json', nullable: true })` |
+| 枚举 | `TINYINT` | `SMALLINT` 或 `ENUM` | 建议用 `tinyint` 统一 |
+
+### .env 配置
+
+```env
+# 数据库类型：mysql 或 postgresql
+DB_TYPE=mysql
+
+# 通用配置
+DB_HOST=localhost
+DB_PORT=3306          # MySQL: 3306, PostgreSQL: 5432
+DB_USER=root          # PostgreSQL 通常用 postgres
+DB_PASS=
+DB_NAME=shuduo
+DB_DEBUG=false
+DB_TIMEZONE=+08:00
+DB_CHARSET=utf8mb4    # 仅 MySQL 有效
 ```
 
 ### package.json
@@ -409,7 +509,8 @@ export class DatabaseModule {}
     "@nestjs/config": "catalog:",
     "@mikro-orm/core": "catalog:",
     "@mikro-orm/nestjs": "catalog:",
-    "@mikro-orm/mysql": "catalog:"
+    "@mikro-orm/mysql": "catalog:",
+    "@mikro-orm/postgresql": "catalog:"
   }
 }
 ```
@@ -630,6 +731,166 @@ export function setupSwagger(app: INestApplication) {
 
 ---
 
+## 6. @vben-core/server-storage（S3 文件存储）
+
+**职责：** 基于 AWS S3 SDK 的对象存储封装，兼容阿里云 OSS、MinIO 等 S3 兼容服务。
+
+### storage.service.ts
+
+```typescript
+import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import {
+  S3Client,
+  PutObjectCommand,
+  GetObjectCommand,
+  DeleteObjectCommand,
+  HeadObjectCommand,
+} from '@aws-sdk/client-s3';
+import { Readable } from 'stream';
+
+export interface UploadResult {
+  key: string;
+  url: string;
+  size: number;
+  mimetype: string;
+}
+
+@Injectable()
+export class StorageService {
+  private readonly logger = new Logger(StorageService.name);
+  private readonly client: S3Client;
+  private readonly bucket: string;
+  private readonly publicUrl: string;
+
+  constructor(private readonly config: ConfigService) {
+    this.bucket = config.get('S3_BUCKET', 'shuduo');
+    this.publicUrl = config.get('S3_PUBLIC_URL', '');
+
+    this.client = new S3Client({
+      region: config.get('S3_REGION', 'us-east-1'),
+      endpoint: config.get('S3_ENDPOINT'), // 阿里云 OSS / MinIO 的 endpoint
+      forcePathStyle: config.get('S3_FORCE_PATH_STYLE', 'true') === 'true', // MinIO 需要
+      credentials: {
+        accessKeyId: config.get('S3_ACCESS_KEY', ''),
+        secretAccessKey: config.get('S3_SECRET_KEY', ''),
+      },
+    });
+  }
+
+  /**
+   * 上传文件
+   * @param key 文件路径（如 "avatars/1.jpg"）
+   * @param body 文件内容（Buffer 或 Readable）
+   * @param mimetype MIME 类型
+   */
+  async upload(
+    key: string,
+    body: Buffer | Readable,
+    mimetype: string = 'application/octet-stream',
+  ): Promise<UploadResult> {
+    await this.client.send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        Body: body,
+        ContentType: mimetype,
+      }),
+    );
+
+    const url = this.publicUrl
+      ? `${this.publicUrl}/${key}`
+      : `${this.config.get('S3_ENDPOINT')}/${this.bucket}/${key}`;
+
+    this.logger.log(`File uploaded: ${key}`);
+
+    return { key, url, size: 0, mimetype };
+  }
+
+  /** 下载文件 */
+  async download(key: string): Promise<Readable> {
+    const result = await this.client.send(
+      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+    );
+    return result.Body as Readable;
+  }
+
+  /** 删除文件 */
+  async delete(key: string): Promise<void> {
+    await this.client.send(
+      new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
+    );
+    this.logger.log(`File deleted: ${key}`);
+  }
+
+  /** 检查文件是否存在 */
+  async exists(key: string): Promise<boolean> {
+    try {
+      await this.client.send(
+        new HeadObjectCommand({ Bucket: this.bucket, Key: key }),
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** 获取文件 URL */
+  getUrl(key: string): string {
+    if (this.publicUrl) {
+      return `${this.publicUrl}/${key}`;
+    }
+    return `${this.config.get('S3_ENDPOINT')}/${this.bucket}/${key}`;
+  }
+}
+```
+
+### storage.module.ts
+
+```typescript
+import { Global, Module } from '@nestjs/common';
+import { StorageService } from './storage.service';
+
+@Global()
+@Module({
+  providers: [StorageService],
+  exports: [StorageService],
+})
+export class StorageModule {}
+```
+
+### .env 配置
+
+```env
+# S3 兼容对象存储（阿里云 OSS / MinIO / AWS S3）
+S3_ENDPOINT=http://localhost:9000
+S3_REGION=us-east-1
+S3_ACCESS_KEY=minioadmin
+S3_SECRET_KEY=minioadmin
+S3_BUCKET=shuduo
+S3_FORCE_PATH_STYLE=true
+S3_PUBLIC_URL=http://localhost:9000/shuduo
+```
+
+### package.json
+
+```json
+{
+  "name": "@vben-core/server-storage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/config": "catalog:",
+    "@aws-sdk/client-s3": "catalog:"
+  }
+}
+```
+
+---
+
 ## libs/server — 服务基座
 
 **职责：** 聚合所有 @core 包，暴露给 apps 使用。apps 只需引入 `@vben/server`。
@@ -641,6 +902,7 @@ export * from '@vben-core/server-core';
 export * from '@vben-core/server-database';
 export * from '@vben-core/server-redis';
 export * from '@vben-core/server-auth';
+export * from '@vben-core/server-storage';
 export { setupSwagger } from '@vben-core/server-swagger';
 ```
 
@@ -651,11 +913,12 @@ import { Global, Module } from '@nestjs/common';
 import { DatabaseModule } from '@vben-core/server-database';
 import { RedisModule } from '@vben-core/server-redis';
 import { AuthModule } from '@vben-core/server-auth';
+import { StorageModule } from '@vben-core/server-storage';
 
 @Global()
 @Module({
-  imports: [DatabaseModule, RedisModule, AuthModule],
-  exports: [DatabaseModule, RedisModule, AuthModule],
+  imports: [DatabaseModule, RedisModule, AuthModule, StorageModule],
+  exports: [DatabaseModule, RedisModule, AuthModule, StorageModule],
 })
 export class ServerModule {}
 ```
@@ -674,6 +937,7 @@ export class ServerModule {}
     "@vben-core/server-database": "workspace:*",
     "@vben-core/server-redis": "workspace:*",
     "@vben-core/server-auth": "workspace:*",
+    "@vben-core/server-storage": "workspace:*",
     "@vben-core/server-swagger": "workspace:*"
   }
 }
@@ -717,10 +981,11 @@ async function bootstrap() {
 | ruoyi (Java) | @vben-core (NestJS) | 说明 |
 | --- | --- | --- |
 | yudao-common | @vben-core/server-core | 响应格式、异常、工具 |
-| yudao-spring-boot-starter-mybatis | @vben-core/server-database | ORM 封装 |
+| yudao-spring-boot-starter-mybatis | @vben-core/server-database | ORM 封装（MySQL + PG） |
 | yudao-spring-boot-starter-redis | @vben-core/server-redis | Redis 封装 |
 | yudao-spring-boot-starter-security | @vben-core/server-auth | 认证核心 |
 | yudao-spring-boot-starter-web | @vben-core/server-core | Web 基建 |
+| 文件上传（OSS SDK） | @vben-core/server-storage | S3 对象存储 |
 | Swagger 配置 | @vben-core/server-swagger | API 文档 |
 | CommonResult | CommonResult | 统一响应 |
 | BaseDO | BaseEntity | 审计字段 |
