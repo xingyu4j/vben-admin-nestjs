@@ -46,7 +46,7 @@ export class SystemDeptController {
   @ApiBearerAuth()
   @ApiOperation({ summary: '获取部门详情' })
   @ApiParam({ name: 'id', description: '部门ID' })
-  @Get(':id')
+  @Get('get/:id')
   @RequirePermission('system:dept:query')
   async getById(@Param('id') id: number) {
     return this.deptService.getById(id);

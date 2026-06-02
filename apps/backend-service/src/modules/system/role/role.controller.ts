@@ -45,9 +45,10 @@ export class SystemRoleController {
   }
 
   @ApiBearerAuth()
+  @ApiBearerAuth()
   @ApiOperation({ summary: '获取角色详情' })
   @ApiParam({ name: 'id', description: '角色ID' })
-  @Get(':id')
+  @Get('get/:id')
   @RequirePermission('system:role:query')
   async getById(@Param('id') id: number) {
     return this.roleService.getById(id);

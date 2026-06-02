@@ -50,9 +50,10 @@ export class SystemNoticeController {
   }
 
   @ApiBearerAuth()
+  @ApiBearerAuth()
   @ApiOperation({ summary: '获取通知公告详情' })
   @ApiParam({ name: 'id', description: '公告ID' })
-  @Get(':id')
+  @Get('get/:id')
   @RequirePermission('system:notice:query')
   async getById(@Param('id') id: number): Promise<null | SystemNotice> {
     return this.noticeService.getById(id);

@@ -48,7 +48,7 @@ export class SystemMenuController {
   @ApiBearerAuth()
   @ApiOperation({ summary: '获取菜单详情' })
   @ApiParam({ name: 'id', description: '菜单ID' })
-  @Get('system/menu/:id')
+  @Get('system/menu/get/:id')
   @RequirePermission('system:menu:list')
   async getById(@Param('id') id: number) {
     return this.menuService.getById(id);

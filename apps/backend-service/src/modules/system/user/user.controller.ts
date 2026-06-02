@@ -45,9 +45,10 @@ export class SystemUserController {
   }
 
   @ApiBearerAuth()
+  @ApiBearerAuth()
   @ApiOperation({ summary: '获取用户详情' })
   @ApiParam({ name: 'id', description: '用户ID' })
-  @Get('system/user/:id')
+  @Get('system/user/get/:id')
   @RequirePermission('system:user:query')
   async getById(@Param('id') id: number) {
     return this.userService.getById(id);
