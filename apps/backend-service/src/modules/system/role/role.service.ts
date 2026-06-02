@@ -48,7 +48,8 @@ export class SystemRoleService {
   async create(dto: CreateRoleDTO): Promise<void> {
     const { menuIds, ...roleData } = dto;
     const role = this.em.create(SystemRole, roleData);
-    await this.em.persistAndFlush(role);
+    this.em.persist(role);
+    await this.em.flush();
 
     if (menuIds && menuIds.length > 0) {
       await this.saveRoleMenus(role.id, menuIds);

@@ -25,7 +25,8 @@ export class SystemDeptService {
 
   async create(dto: CreateDeptDTO): Promise<void> {
     const dept = this.em.create(SystemDept, dto);
-    await this.em.persistAndFlush(dept);
+    this.em.persist(dept);
+    await this.em.flush();
   }
 
   async update(dto: UpdateDeptDTO): Promise<void> {

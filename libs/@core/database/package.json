@@ -10,6 +10,7 @@
     "@mikro-orm/core": "catalog:",
     "@mikro-orm/nestjs": "catalog:",
     "@mikro-orm/mysql": "catalog:",
-    "@mikro-orm/postgresql": "catalog:"
+    "@mikro-orm/postgresql": "catalog:",
+    "@mikro-orm/decorators": "catalog:"
   }
 }

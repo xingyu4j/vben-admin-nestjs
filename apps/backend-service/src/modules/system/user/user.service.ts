@@ -57,7 +57,8 @@ export class SystemUserService {
       ...dto,
       password: await this.baseAuthService.hashPassword(dto.password),
     });
-    await this.em.persistAndFlush(user);
+    this.em.persist(user);
+    await this.em.flush();
   }
 
   async update(dto: UpdateUserDTO): Promise<void> {

@@ -1,4 +1,4 @@
-import { Entity, Property } from '@mikro-orm/core';
+import { Entity, Property } from '@mikro-orm/decorators/legacy';
 import { BaseEntity } from '@vben/server';
 
 @Entity({ tableName: 'system_user' })
