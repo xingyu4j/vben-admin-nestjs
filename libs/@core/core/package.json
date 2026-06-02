@@ -1,0 +1,16 @@
+{
+  "name": "@vben-core/server-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "class-validator": "catalog:",
+    "class-transformer": "catalog:",
+    "rxjs": "catalog:",
+    "reflect-metadata": "catalog:"
+  }
+}

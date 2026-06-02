@@ -1,0 +1,15 @@
+{
+  "name": "@vben/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@vben-core/server-core": "workspace:*",
+    "@vben-core/server-database": "workspace:*",
+    "@vben-core/server-redis": "workspace:*",
+    "@vben-core/server-auth": "workspace:*",
+    "@vben-core/server-storage": "workspace:*",
+    "@vben-core/server-swagger": "workspace:*"
+  }
+}

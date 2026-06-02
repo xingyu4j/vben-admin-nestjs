@@ -1,0 +1,23 @@
+{
+  "name": "@vben-core/server-auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/jwt": "catalog:",
+    "@nestjs/passport": "catalog:",
+    "@nestjs/config": "catalog:",
+    "@vben-core/server-core": "workspace:*",
+    "passport": "catalog:",
+    "passport-jwt": "catalog:",
+    "bcrypt": "catalog:",
+    "rxjs": "catalog:"
+  },
+  "devDependencies": {
+    "@types/passport-jwt": "catalog:",
+    "@types/bcrypt": "catalog:"
+  }
+}
