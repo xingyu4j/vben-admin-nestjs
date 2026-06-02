@@ -27,6 +27,7 @@ publicHoistPattern:
   - '@nestjs/*'
   - '@mikro-orm/*'
   - '@aws-sdk/*'
+  - '@types/*'
   - passport
   - passport-jwt
   - bcrypt
@@ -114,6 +115,7 @@ catalog:
   '@types/json-bigint': ^1.0.4
   '@types/jsonwebtoken': ^9.0.10
   '@types/lodash.clonedeep': ^4.5.9
+  '@types/multer': ^2.0.0
   '@types/node': ^25.9.1
   '@types/nprogress': ^0.2.3
   # ===== 后端类型 =====

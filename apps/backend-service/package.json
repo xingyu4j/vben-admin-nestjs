@@ -26,6 +26,7 @@
     "@nestjs/cli": "catalog:",
     "@nestjs/schematics": "catalog:",
     "@types/express": "catalog:",
+    "@types/multer": "catalog:",
     "typescript": "catalog:"
   }
 }
