@@ -25,7 +25,7 @@ export class StorageService {
   private readonly publicUrl: string;
 
   constructor(private readonly config: ConfigService) {
-    this.bucket = config.get('S3_BUCKET', 'shuduo');
+    this.bucket = config.get('S3_BUCKET', 'vben-admin');
     this.publicUrl = config.get('S3_PUBLIC_URL', '');
 
     this.client = new S3Client({

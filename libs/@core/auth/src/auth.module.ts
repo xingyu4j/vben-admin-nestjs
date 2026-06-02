@@ -12,7 +12,7 @@ import { JwtStrategy } from './jwt.strategy.js';
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       useFactory: (config: ConfigService) => ({
-        secret: config.get('JWT_SECRET', 'shuduo-secret'),
+        secret: config.get('JWT_SECRET', 'vben-admin-secret'),
         signOptions: { expiresIn: config.get('JWT_EXPIRES_IN', '7200s') },
       }),
       inject: [ConfigService],

@@ -27,7 +27,7 @@ import { DatabaseType } from './database.interface.js';
           host: config.get('DB_HOST', 'localhost'),
           user: config.get('DB_USER', 'root'),
           password: config.get('DB_PASS', ''),
-          dbName: config.get('DB_NAME', 'shuduo'),
+          dbName: config.get('DB_NAME', 'vben_admin'),
           entities: ['dist/**/*.entity.js'],
           entitiesTs: ['src/**/*.entity.ts'],
           debug: config.get('DB_DEBUG', 'false') === 'true',

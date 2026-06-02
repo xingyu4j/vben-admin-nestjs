@@ -1,4 +1,4 @@
-# Shuduo Admin — NestJS 后端迁移 PRD
+# Vben Admin NestJS — NestJS 后端迁移 PRD
 
 ## 项目概述
 
@@ -13,7 +13,7 @@
 
 ## 核心约束
 
-1. **数据库**: MySQL（对接现有 shuduo 库，不改表结构）
+1. **数据库**: MySQL（对接现有 vben_admin 库，不改表结构）
 2. **ORM**: MikroORM（Unit of Work + Filter 机制）
 3. **响应格式**: 直接使用 Vben 前端约定（code=0 成功，data 字段）
 4. **权限模型**: RBAC，兼容 Vben 的权限码 + 路由菜单体系
@@ -174,17 +174,17 @@ interface SystemMenu {
 
 ## 技术栈
 
-| 组件   | 包名                                | 说明                |
-| ------ | ----------------------------------- | ------------------- |
-| 框架   | NestJS 10.x                         | 模块化后端框架      |
-| ORM    | `@vben-core/server-database`        | MikroORM 6.x 封装   |
-| 数据库 | MySQL 8.x                           | 对接现有 shuduo 库  |
-| 认证   | `@vben-core/server-auth`            | JWT + Refresh Token |
-| Redis  | `@vben-core/server-redis`           | ioredis 封装        |
-| 文档   | `@vben-core/server-swagger`         | OpenAPI 3.0         |
-| 校验   | class-validator + class-transformer | DTO 校验            |
-| 日志   | nestjs-pino                         | 结构化日志          |
-| 配置   | @nestjs/config                      | .env 管理           |
+| 组件   | 包名                                | 说明                   |
+| ------ | ----------------------------------- | ---------------------- |
+| 框架   | NestJS 10.x                         | 模块化后端框架         |
+| ORM    | `@vben-core/server-database`        | MikroORM 6.x 封装      |
+| 数据库 | MySQL 8.x                           | 对接现有 vben_admin 库 |
+| 认证   | `@vben-core/server-auth`            | JWT + Refresh Token    |
+| Redis  | `@vben-core/server-redis`           | ioredis 封装           |
+| 文档   | `@vben-core/server-swagger`         | OpenAPI 3.0            |
+| 校验   | class-validator + class-transformer | DTO 校验               |
+| 日志   | nestjs-pino                         | 结构化日志             |
+| 配置   | @nestjs/config                      | .env 管理              |
 
 ## 迁移范围
 
