@@ -87,6 +87,7 @@ catalog:
   '@nestjs/platform-express': ^11.1.24
   '@nestjs/schematics': ^11.1.0
   '@nestjs/swagger': ^11.4.4
+  '@nestjs/terminus': ^11.1.1
   '@nolebase/vitepress-plugin-git-changelog': ^2.18.2
   '@playwright/test': ^1.60.0
   '@pnpm/workspace.read-manifest': ^1000.3.1
@@ -224,6 +225,7 @@ catalog:
   stylelint-config-standard: ^40.0.0
   stylelint-order: ^8.1.1
   stylelint-scss: ^7.1.1
+  systeminformation: ^5.25.11
   tailwind-merge: ^3.6.0
   tailwindcss: ^4.3.0
   tdesign-vue-next: ^1.20.0

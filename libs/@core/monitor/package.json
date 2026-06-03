@@ -1,0 +1,16 @@
+{
+  "name": "@vben-core/server-monitor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/terminus": "catalog:",
+    "@vben-core/server-core": "workspace:*",
+    "@vben-core/server-database": "workspace:*",
+    "@vben-core/server-redis": "workspace:*",
+    "systeminformation": "catalog:"
+  }
+}
