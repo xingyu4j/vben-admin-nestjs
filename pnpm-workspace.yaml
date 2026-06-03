@@ -38,6 +38,7 @@ publicHoistPattern:
   - pino
   - rxjs
   - ua-parser-js
+  - systeminformation
 
 strictPeerDependencies: false
 autoInstallPeers: true

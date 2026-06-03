@@ -12,6 +12,8 @@
       "@vben-core/server-core/*": ["../../libs/@core/core/src/*"],
       "@vben-core/server-database": ["../../libs/@core/database/src"],
       "@vben-core/server-database/*": ["../../libs/@core/database/src/*"],
+      "@vben-core/server-monitor": ["../../libs/@core/monitor/src"],
+      "@vben-core/server-monitor/*": ["../../libs/@core/monitor/src/*"],
       "@vben-core/server-redis": ["../../libs/@core/redis/src"],
       "@vben-core/server-redis/*": ["../../libs/@core/redis/src/*"],
       "@vben-core/server-auth": ["../../libs/@core/auth/src"],
