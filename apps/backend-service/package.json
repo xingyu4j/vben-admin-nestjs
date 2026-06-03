@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "build": "nest build && tsc-alias -p tsconfig.json",
-    "start": "node dist/apps/backend-service/src/main.js",
-    "start:dev": "tsc-watch -p tsconfig.json --onSuccess \"pnpm dev:run\"",
+    "dev": "tsc-watch -p tsconfig.json --onSuccess \"pnpm dev:run\"",
     "dev:run": "tsc-alias -p tsconfig.json && node dist/apps/backend-service/src/main.js",
-    "start:prod": "node dist/apps/backend-service/src/main.js"
+    "preview": "node dist/apps/backend-service/src/main.js",
+    "start": "node dist/apps/backend-service/src/main.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@nestjs/common": "catalog:",
