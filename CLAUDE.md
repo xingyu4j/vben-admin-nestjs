@@ -2,7 +2,7 @@
 
 ## 项目概述
 
-基于 Vben Admin v5.8.x 的全栈管理系统，后端使用 NestJS + MikroORM，前端使用 `web-antdv-next`（Ant Design Vue Next）。从 ruoyi-vue-pro (Java) 完全迁移到 TypeScript 全栈。
+基于 Vben Admin v5.7.x 的全栈管理系统，后端使用 NestJS + MikroORM，前端使用 `web-antdv-next`（Ant Design Vue Next）。从 ruoyi-vue-pro (Java) 完全迁移到 TypeScript 全栈。
 
 ## 技术栈
 
