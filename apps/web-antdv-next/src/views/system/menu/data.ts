@@ -17,11 +17,17 @@ export function useColumns(): VxeTableGridColumns<SystemMenuApi.SystemMenu> {
   return [
     {
       align: 'left',
-      field: 'name',
+      field: 'title',
       fixed: 'left',
       title: '菜单名称',
       treeNode: true,
-      width: 250,
+      width: 200,
+    },
+    {
+      align: 'left',
+      field: 'name',
+      title: '路由名称',
+      width: 160,
     },
     {
       align: 'center',

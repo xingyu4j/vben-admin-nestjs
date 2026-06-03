@@ -23,6 +23,7 @@ export namespace SystemMenuApi {
     permission?: string;
     sort?: number;
     status: number;
+    title?: string;
     type: number;
     visible?: number;
   }

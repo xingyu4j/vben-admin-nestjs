@@ -57,6 +57,15 @@ const schema: VbenFormSchema[] = [
       ),
   },
   {
+    component: 'Input',
+    fieldName: 'title',
+    label: '显示名称',
+    rules: z
+      .string()
+      .min(1, '显示名称至少1个字符')
+      .max(50, '显示名称最多50个字符'),
+  },
+  {
     component: 'ApiTreeSelect',
     componentProps: {
       api: getMenuList,
@@ -65,12 +74,12 @@ const schema: VbenFormSchema[] = [
         if (!input || input.length === 0) {
           return true;
         }
-        const name: string = node.name ?? '';
-        if (!name) return false;
-        return name.includes(input);
+        const title: string = node.title ?? '';
+        if (!title) return false;
+        return title.includes(input);
       },
       getPopupContainer,
-      labelField: 'name',
+      labelField: 'title',
       showSearch: true,
       treeDefaultExpandAll: true,
       valueField: 'id',

@@ -64,6 +64,11 @@ export class CreateMenuDTO {
   @Type(() => Number)
   status?: number;
 
+  @ApiPropertyOptional({ description: '显示名称（菜单标题）' })
+  @IsOptional()
+  @IsString()
+  title?: string;
+
   @ApiProperty({ description: '类型 0=目录 1=菜单 2=按钮' })
   @IsInt()
   @Type(() => Number)
