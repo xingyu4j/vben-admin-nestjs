@@ -15,6 +15,8 @@ packages:
   - docs
   - playground
 
+shamefullyHoist: true
+
 publicHoistPattern:
   - lefthook
   - eslint
@@ -24,21 +26,7 @@ publicHoistPattern:
   - '*postcss*'
   - '@commitlint/*'
   - czg
-  - '@nestjs/*'
-  - '@mikro-orm/*'
-  - '@aws-sdk/*'
   - '@types/*'
-  - passport
-  - passport-jwt
-  - bcrypt
-  - ioredis
-  - class-validator
-  - class-transformer
-  - reflect-metadata
-  - pino
-  - rxjs
-  - ua-parser-js
-  - systeminformation
 
 strictPeerDependencies: false
 autoInstallPeers: true
