@@ -33,6 +33,7 @@ DROP TABLE IF EXISTS `system_config`;
 DROP TABLE IF EXISTS `system_notice`;
 DROP TABLE IF EXISTS `system_login_log`;
 DROP TABLE IF EXISTS `system_operate_log`;
+DROP TABLE IF EXISTS `api_access_log`;
 DROP TABLE IF EXISTS `infra_file`;
 
 -- -------------------------------------------------------------
@@ -68,9 +69,10 @@ CREATE TABLE `system_role` (
   `deleted`     TINYINT NOT NULL DEFAULT 0,
   `update_by`   BIGINT NULL,
   `update_time` DATETIME NOT NULL DEFAULT NOW(),
-  `code`        VARCHAR(100) NOT NULL,
-  `data_scope`  TINYINT NOT NULL DEFAULT 1,
-  `name`        VARCHAR(30) NOT NULL,
+  `code`                VARCHAR(100) NOT NULL,
+  `data_scope`          TINYINT NOT NULL DEFAULT 1,
+  `data_scope_dept_ids` JSON NULL,
+  `name`                VARCHAR(30) NOT NULL,
   `remark`      VARCHAR(500) NULL,
   `sort`        INT NOT NULL DEFAULT 0,
   `status`      TINYINT NOT NULL DEFAULT 0,
@@ -248,6 +250,34 @@ CREATE TABLE `infra_file` (
   `size`        BIGINT NULL,
   `url`         VARCHAR(512) NULL,
   PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 ENGINE = InnoDB;
+
+CREATE TABLE `api_access_log` (
+  `id`               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `create_by`        BIGINT NULL,
+  `create_time`      DATETIME NOT NULL DEFAULT NOW(),
+  `deleted`          TINYINT NOT NULL DEFAULT 0,
+  `update_by`        BIGINT NULL,
+  `update_time`      DATETIME NOT NULL DEFAULT NOW(),
+  `application_name` VARCHAR(64) NULL,
+  `begin_time`       DATETIME NULL,
+  `browser`          VARCHAR(128) NULL,
+  `duration`         INT NULL,
+  `end_time`         DATETIME NULL,
+  `error_msg`        TEXT NULL,
+  `ip`               VARCHAR(128) NULL,
+  `os`               VARCHAR(128) NULL,
+  `request_body`     TEXT NULL,
+  `request_method`   VARCHAR(500) NULL,
+  `request_url`      VARCHAR(500) NULL,
+  `response_body`    TEXT NULL,
+  `status_code`      INT NULL,
+  `user_agent`       VARCHAR(500) NULL,
+  `user_id`          BIGINT NULL,
+  `user_name`        VARCHAR(128) NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_access_log_user_id` (`user_id`),
+  KEY `idx_access_log_begin_time` (`begin_time`)
 ) DEFAULT CHARACTER SET utf8mb4 ENGINE = InnoDB;
 
 -- -------------------------------------------------------------
