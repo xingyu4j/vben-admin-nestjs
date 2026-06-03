@@ -1,1 +1,2 @@
-export { DataScopeGuard } from './data-scope.guard.js';
+export { DataScopeGuard } from './data-scope.guard';
+export { ThrottleGuard } from './throttle.guard';
