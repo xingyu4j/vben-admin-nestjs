@@ -17,8 +17,8 @@ import cookieParser from 'cookie-parser';
 import {
   ApiAccessLogInterceptor,
   OperateLogInterceptor,
-} from './common/interceptors/index.js';
-import { DataScopeGuard } from './common/guards/data-scope.guard.js';
+} from './common/interceptors';
+import { DataScopeGuard } from './common/guards/data-scope.guard';
 import { AppModule } from './app.module';
 
 async function bootstrap() {

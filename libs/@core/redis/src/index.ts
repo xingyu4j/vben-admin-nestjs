@@ -1,2 +1,2 @@
-export { CacheManagerService } from './cache-manager.service.js';
-export { RedisModule } from './redis.module.js';
+export { CacheManagerService } from './cache-manager.service';
+export { RedisModule } from './redis.module';

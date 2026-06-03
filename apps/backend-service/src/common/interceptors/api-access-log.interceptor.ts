@@ -9,6 +9,7 @@
 import type { Observable } from 'rxjs';
 
 import { MikroORM } from '@vben/server';
+import { getClientIp, parseUserAgent, truncate } from '@vben/server-utils';
 
 import {
   CallHandler,
@@ -27,53 +28,6 @@ export const SKIP_ACCESS_LOG_KEY = 'skipAccessLog';
 
 /** 跳过 API 访问日志的装饰器 */
 export const SkipAccessLog = () => SetMetadata(SKIP_ACCESS_LOG_KEY, true);
-
-/** 简易 user-agent 解析：提取浏览器和操作系统信息 */
-function parseUserAgent(ua: string): { browser: string; os: string } {
-  if (!ua) return { browser: '', os: '' };
-
-  let browser = '';
-  let os = '';
-
-  // 浏览器
-  if (/Edg\/([\d.]+)/i.test(ua)) browser = `Edge/${RegExp.$1}`;
-  else if (/Chrome\/([\d.]+)/i.test(ua)) browser = `Chrome/${RegExp.$1}`;
-  else if (/Firefox\/([\d.]+)/i.test(ua)) browser = `Firefox/${RegExp.$1}`;
-  else if (/Safari\/([\d.]+)/i.test(ua) && !/Chrome/i.test(ua))
-    browser = `Safari/${RegExp.$1}`;
-  else if (/MSIE\s([\d.]+)/i.test(ua)) browser = `IE/${RegExp.$1}`;
-  else if (/Trident\/([\d.]+)/i.test(ua)) browser = 'IE/11';
-
-  // 操作系统
-  if (/Windows NT ([\d.]+)/i.test(ua)) os = `Windows ${RegExp.$1}`;
-  else if (/Mac OS X ([\d_.]+)/i.test(ua))
-    os = `macOS ${RegExp.$1.replaceAll('_', '.')}`;
-  else if (/Android ([\d.]+)/i.test(ua)) os = `Android ${RegExp.$1}`;
-  else if (/iPhone OS ([\d_]+)/i.test(ua))
-    os = `iOS ${RegExp.$1.replaceAll('_', '.')}`;
-  else if (/iPad.*OS ([\d_]+)/i.test(ua))
-    os = `iPadOS ${RegExp.$1.replaceAll('_', '.')}`;
-  else if (/Linux/i.test(ua)) os = 'Linux';
-
-  return { browser, os };
-}
-
-/** 从请求中提取客户端 IP */
-function getClientIp(req: any): string {
-  const forwarded = req.headers?.['x-forwarded-for'];
-  if (forwarded) {
-    return (Array.isArray(forwarded) ? forwarded[0] : forwarded)
-      .split(',')[0]
-      .trim();
-  }
-  return req.headers?.['x-real-ip'] || req.ip || '';
-}
-
-/** 截断过长的字符串 */
-function truncate(str: string, maxLen = 65_535): string {
-  if (!str) return '';
-  return str.length > maxLen ? str.slice(0, maxLen) : str;
-}
 
 @Injectable()
 export class ApiAccessLogInterceptor implements NestInterceptor {

@@ -13,6 +13,7 @@ const customConfig: Linter.Config[] = [
   {
     files: [
       'apps/**/**',
+      'libs/**/**',
       'packages/effects/**/**',
       'packages/utils/**/**',
       'packages/types/**/**',

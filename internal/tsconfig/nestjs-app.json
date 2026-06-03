@@ -6,6 +6,8 @@
     "paths": {
       "@vben/server": ["../../libs/server/src"],
       "@vben/server/*": ["../../libs/server/src/*"],
+      "@vben/server-utils": ["../../libs/utils/src"],
+      "@vben/server-utils/*": ["../../libs/utils/src/*"],
       "@vben-core/server-core": ["../../libs/@core/core/src"],
       "@vben-core/server-core/*": ["../../libs/@core/core/src/*"],
       "@vben-core/server-database": ["../../libs/@core/database/src"],

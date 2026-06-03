@@ -19,6 +19,7 @@
     "@nestjs/swagger": "catalog:",
     "@vben/server": "workspace:*",
     "@vben/server-types": "workspace:*",
+    "@vben/server-utils": "workspace:*",
     "class-transformer": "catalog:",
     "class-validator": "catalog:",
     "cookie-parser": "catalog:",

@@ -10,7 +10,7 @@
  *   request.user.dataScope = { scope, deptId, deptIds, userId }
  */
 
-import type { DataScope } from '../utils/data-scope.util.js';
+import type { DataScope } from '../utils/data-scope.util';
 
 import { MikroORM } from '@vben/server';
 
@@ -22,10 +22,10 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { SystemDept } from '../../modules/system/dept/dept.entity.js';
-import { SystemRole } from '../../modules/system/role/role.entity.js';
-import { SystemUserRole } from '../../modules/system/role/user-role.entity.js';
-import { SystemUser } from '../../modules/system/user/user.entity.js';
+import { SystemDept } from '../../modules/system/dept/dept.entity';
+import { SystemRole } from '../../modules/system/role/role.entity';
+import { SystemUserRole } from '../../modules/system/role/user-role.entity';
+import { SystemUser } from '../../modules/system/user/user.entity';
 
 @Injectable()
 export class DataScopeGuard implements CanActivate {

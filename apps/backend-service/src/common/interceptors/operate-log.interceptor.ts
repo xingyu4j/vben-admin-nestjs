@@ -10,6 +10,7 @@ import type { Observable } from 'rxjs';
 import type { OperateLogOptions } from '@vben/server';
 
 import { MikroORM, OPERATE_LOG_KEY } from '@vben/server';
+import { getClientIp, truncate } from '@vben/server-utils';
 
 import {
   CallHandler,
@@ -22,23 +23,6 @@ import { Reflector } from '@nestjs/core';
 import { tap } from 'rxjs/operators';
 
 import { SystemOperateLog } from '../../modules/system/log/operate-log.entity';
-
-/** 从请求中提取客户端 IP */
-function getClientIp(req: any): string {
-  const forwarded = req.headers?.['x-forwarded-for'];
-  if (forwarded) {
-    return (Array.isArray(forwarded) ? forwarded[0] : forwarded)
-      .split(',')[0]
-      .trim();
-  }
-  return req.headers?.['x-real-ip'] || req.ip || '';
-}
-
-/** 截断过长的字符串 */
-function truncate(str: string, maxLen = 65_535): string {
-  if (!str) return '';
-  return str.length > maxLen ? str.slice(0, maxLen) : str;
-}
 
 @Injectable()
 export class OperateLogInterceptor implements NestInterceptor {
