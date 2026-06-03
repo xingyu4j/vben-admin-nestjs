@@ -20,7 +20,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
     let code = -1;
     let message = '系统异常';
-    let error: any = null;
+    let error: any;
     let status = HttpStatus.OK;
 
     if (exception instanceof BusinessException) {
