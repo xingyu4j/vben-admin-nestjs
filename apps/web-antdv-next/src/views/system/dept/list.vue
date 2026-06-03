@@ -7,7 +7,7 @@ import { Plus } from '@vben/icons';
 
 import { Button, message } from 'antdv-next';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { deleteDept, getDeptList } from '#/api/system/dept';
 
 import { useColumns } from './data';
@@ -53,34 +53,10 @@ function onDelete(row: SystemDeptApi.SystemDept) {
     });
 }
 
-/** 表格操作按钮的回调函数 */
-function onActionClick({
-  code,
-  row,
-}: {
-  code: string;
-  row: SystemDeptApi.SystemDept;
-}) {
-  switch (code) {
-    case 'append': {
-      onAppend(row);
-      break;
-    }
-    case 'delete': {
-      onDelete(row);
-      break;
-    }
-    case 'edit': {
-      onEdit(row);
-      break;
-    }
-  }
-}
-
 const [Grid, gridApi] = useVbenVxeGrid({
   gridEvents: {},
   gridOptions: {
-    columns: useColumns(onActionClick),
+    columns: useColumns(),
     height: 'auto',
     keepSource: true,
     pagerConfig: {
@@ -121,6 +97,35 @@ function refreshGrid() {
           <Plus class="size-5" />
           新增部门
         </Button>
+      </template>
+      <template #action="{ row }">
+        <VbenTableAction
+          :actions="[
+            {
+              text: '编辑',
+              icon: 'lucide:edit',
+              onClick: () => onEdit(row),
+            },
+            {
+              text: '新增下级',
+              icon: 'lucide:plus',
+              onClick: () => onAppend(row),
+            },
+          ]"
+          :dropdown-actions="[
+            {
+              text: '删除',
+              icon: 'lucide:trash-2',
+              danger: true,
+              disabled: !!(row.children && row.children.length > 0),
+              popConfirm: {
+                title: `确定要删除「${row.name}」吗？`,
+                confirm: () => onDelete(row),
+              },
+            },
+          ]"
+          align="center"
+        />
       </template>
     </Grid>
   </Page>

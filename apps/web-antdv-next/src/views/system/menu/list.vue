@@ -7,7 +7,7 @@ import { IconifyIcon, Plus } from '@vben/icons';
 
 import { Button, message } from 'antdv-next';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { deleteMenu, getMenuList } from '#/api/system/menu';
 
 import { useColumns } from './data';
@@ -20,7 +20,7 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
-    columns: useColumns(onActionClick),
+    columns: useColumns(),
     height: 'auto',
     keepSource: true,
     pagerConfig: {
@@ -49,32 +49,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions,
 });
-
-function onActionClick({
-  code,
-  row,
-}: {
-  code: string;
-  row: SystemMenuApi.SystemMenu;
-}) {
-  switch (code) {
-    case 'append': {
-      onAppend(row);
-      break;
-    }
-    case 'delete': {
-      onDelete(row);
-      break;
-    }
-    case 'edit': {
-      onEdit(row);
-      break;
-    }
-    default: {
-      break;
-    }
-  }
-}
 
 function onRefresh() {
   gridApi.query();
@@ -134,6 +108,34 @@ function onDelete(row: SystemMenuApi.SystemMenu) {
           </div>
           <span class="flex-auto">{{ row.name }}</span>
         </div>
+      </template>
+      <template #action="{ row }">
+        <VbenTableAction
+          :actions="[
+            {
+              text: '编辑',
+              icon: 'lucide:edit',
+              onClick: () => onEdit(row),
+            },
+            {
+              text: '新增下级',
+              icon: 'lucide:plus',
+              onClick: () => onAppend(row),
+            },
+          ]"
+          :dropdown-actions="[
+            {
+              text: '删除',
+              icon: 'lucide:trash-2',
+              danger: true,
+              popConfirm: {
+                title: `确定要删除「${row.name}」吗？`,
+                confirm: () => onDelete(row),
+              },
+            },
+          ]"
+          align="center"
+        />
       </template>
     </Grid>
   </Page>

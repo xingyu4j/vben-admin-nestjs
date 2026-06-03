@@ -84,12 +84,7 @@ export function useSchema(): VbenFormSchema[] {
 }
 
 /** 获取表格列配置 */
-export function useColumns(
-  onActionClick?: (params: {
-    code: string;
-    row: SystemDeptApi.SystemDept;
-  }) => void,
-): VxeTableGridColumns<SystemDeptApi.SystemDept> {
+export function useColumns(): VxeTableGridColumns<SystemDeptApi.SystemDept> {
   return [
     {
       align: 'left',
@@ -126,30 +121,11 @@ export function useColumns(
     },
     {
       align: 'right',
-      cellRender: {
-        attrs: {
-          nameField: 'name',
-          onClick: onActionClick,
-        },
-        name: 'CellOperation',
-        options: [
-          {
-            code: 'append',
-            text: '新增下级',
-          },
-          'edit',
-          {
-            code: 'delete',
-            disabled: (row: SystemDeptApi.SystemDept) => {
-              return !!(row.children && row.children.length > 0);
-            },
-          },
-        ],
-      },
       field: 'operation',
       fixed: 'right',
       headerAlign: 'center',
       showOverflow: false,
+      slots: { default: 'action' },
       title: '操作',
       width: 200,
     },

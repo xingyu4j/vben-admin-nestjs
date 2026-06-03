@@ -13,12 +13,7 @@ export function getMenuTypeOptions() {
   ];
 }
 
-export function useColumns(
-  onActionClick: (params: {
-    code: string;
-    row: SystemMenuApi.SystemMenu;
-  }) => void,
-): VxeTableGridColumns<SystemMenuApi.SystemMenu> {
+export function useColumns(): VxeTableGridColumns<SystemMenuApi.SystemMenu> {
   return [
     {
       align: 'left',
@@ -60,25 +55,11 @@ export function useColumns(
     },
     {
       align: 'right',
-      cellRender: {
-        attrs: {
-          nameField: 'name',
-          onClick: onActionClick,
-        },
-        name: 'CellOperation',
-        options: [
-          {
-            code: 'append',
-            text: '新增下级',
-          },
-          'edit',
-          'delete',
-        ],
-      },
       field: 'operation',
       fixed: 'right',
       headerAlign: 'center',
       showOverflow: false,
+      slots: { default: 'action' },
       title: '操作',
       width: 200,
     },
