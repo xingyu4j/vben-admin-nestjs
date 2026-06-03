@@ -1,10 +1,11 @@
 import {
+  assignDefined,
   BusinessException,
   EntityManager,
   GlobalErrorCode,
 } from '@vben/server';
 
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { SystemRoleMenu } from '../role/role-menu.entity';
 import { SystemUserRole } from '../role/user-role.entity';
@@ -29,8 +30,6 @@ interface MenuRoute {
 
 @Injectable()
 export class SystemMenuService {
-  private readonly logger = new Logger(SystemMenuService.name);
-
   constructor(private readonly em: EntityManager) {}
 
   async create(dto: CreateMenuDTO): Promise<void> {
@@ -123,7 +122,7 @@ export class SystemMenuService {
     if (!menu) {
       BusinessException.throw(GlobalErrorCode.BAD_REQUEST);
     }
-    this.em.assign(menu, dto);
+    assignDefined(this.em, menu, dto);
     await this.em.flush();
   }
 

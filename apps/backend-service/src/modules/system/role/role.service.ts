@@ -1,4 +1,5 @@
 import {
+  assignDefined,
   BusinessException,
   EntityManager,
   FilterQuery,
@@ -97,7 +98,7 @@ export class SystemRoleService {
     }
 
     const { menuIds, ...roleData } = dto;
-    this.em.assign(role, roleData);
+    assignDefined(this.em, role, roleData);
     await this.em.flush();
 
     if (menuIds) {

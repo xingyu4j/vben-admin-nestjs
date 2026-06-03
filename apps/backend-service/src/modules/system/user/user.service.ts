@@ -1,4 +1,5 @@
 import {
+  assignDefined,
   AuthService as BaseAuthService,
   BusinessException,
   EntityManager,
@@ -128,7 +129,7 @@ export class SystemUserService {
       dto.password = await this.baseAuthService.hashPassword(dto.password);
     }
 
-    this.em.assign(user, dto);
+    assignDefined(this.em, user, dto);
     await this.em.flush();
   }
 }

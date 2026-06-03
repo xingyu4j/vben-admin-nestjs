@@ -1,4 +1,5 @@
 import {
+  assignDefined,
   BusinessException,
   EntityManager,
   GlobalErrorCode,
@@ -58,7 +59,7 @@ export class SystemDeptService {
     if (!dept) {
       BusinessException.throw(GlobalErrorCode.SYSTEM_DEPT_NOT_EXISTS);
     }
-    this.em.assign(dept, dto);
+    assignDefined(this.em, dept, dto);
     await this.em.flush();
   }
 
