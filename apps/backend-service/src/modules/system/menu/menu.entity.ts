@@ -12,6 +12,7 @@ export class SystemMenu extends BaseEntity {
   @Property({ length: 100, nullable: true }) permission?: string;
   @Property({ type: 'int', default: 0 }) sort!: number;
   @Property({ type: 'tinyint', default: 0 }) status!: number;
+  @Property({ length: 50, nullable: true }) title?: string;
   @Property({ type: 'tinyint' }) type!: number;
   @Property({ type: 'tinyint', default: 1 }) visible!: number;
 }

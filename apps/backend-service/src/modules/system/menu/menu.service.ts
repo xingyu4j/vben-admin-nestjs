@@ -11,6 +11,22 @@ import { SystemUserRole } from '../role/user-role.entity';
 import { CreateMenuDTO, UpdateMenuDTO } from './dto/menu.dto';
 import { SystemMenu } from './menu.entity';
 
+/** Vben 前端路由格式（RouteRecordStringComponent） */
+interface MenuRoute {
+  children?: MenuRoute[];
+  component?: string;
+  meta: {
+    hideInMenu?: boolean;
+    icon?: string;
+    keepAlive?: boolean;
+    order?: number;
+    title?: string;
+  };
+  name: string;
+  path: string;
+  redirect?: string;
+}
+
 @Injectable()
 export class SystemMenuService {
   private readonly logger = new Logger(SystemMenuService.name);
@@ -45,7 +61,7 @@ export class SystemMenuService {
     return this.buildTree(menus);
   }
 
-  async getMenuTreeForUser(userId: number): Promise<SystemMenu[]> {
+  async getMenuTreeForUser(userId: number): Promise<MenuRoute[]> {
     // Super admin gets all menus
     if (userId === 1) {
       const menus = await this.em.find(
@@ -53,7 +69,7 @@ export class SystemMenuService {
         { status: 0, deleted: false },
         { orderBy: { sort: 'asc', id: 'asc' } },
       );
-      return this.buildTree(menus.filter((m) => m.type !== 2));
+      return this.buildRouteTree(menus.filter((m) => m.type !== 2));
     }
 
     // Get user's roles
@@ -78,7 +94,7 @@ export class SystemMenuService {
     );
 
     // Only return directories and menus (not buttons)
-    return this.buildTree(menus.filter((m) => m.type !== 2));
+    return this.buildRouteTree(menus.filter((m) => m.type !== 2));
   }
 
   async isNameExists(name: string, excludeId?: number): Promise<boolean> {
@@ -109,6 +125,61 @@ export class SystemMenuService {
     }
     this.em.assign(menu, dto);
     await this.em.flush();
+  }
+
+  /**
+   * 将数据库菜单转换为 Vben 前端路由树（RouteRecordStringComponent）
+   * - 顶级目录（parentId=0）的组件设为 BasicLayout
+   * - meta 聚合 title/icon/order/keepAlive/hideInMenu
+   */
+  private buildRouteTree(menus: SystemMenu[]): MenuRoute[] {
+    const toRoute = (menu: SystemMenu): MenuRoute => ({
+      name: menu.name,
+      path: menu.path,
+      component:
+        menu.parentId === 0 && menu.type === 0
+          ? 'BasicLayout'
+          : (menu.component ?? undefined),
+      meta: {
+        title: menu.title ?? menu.name,
+        icon: menu.icon ?? undefined,
+        order: menu.sort,
+        keepAlive: menu.keepAlive === 1,
+        hideInMenu: menu.visible === 0,
+      },
+      children: [],
+    });
+
+    const map = new Map<number, MenuRoute>();
+    const roots: MenuRoute[] = [];
+
+    for (const menu of menus) {
+      map.set(menu.id, toRoute(menu));
+    }
+
+    for (const menu of menus) {
+      const node = map.get(menu.id);
+      const parent = menu.parentId === 0 ? undefined : map.get(menu.parentId);
+      if (parent) {
+        parent.children.push(node);
+      } else {
+        roots.push(node);
+      }
+    }
+
+    // 清理空 children，避免前端把目录误判为可跳转叶子
+    const prune = (nodes: MenuRoute[]) => {
+      for (const n of nodes) {
+        if (n.children && n.children.length > 0) {
+          prune(n.children);
+        } else {
+          delete n.children;
+        }
+      }
+    };
+    prune(roots);
+
+    return roots;
   }
 
   private buildTree(menus: SystemMenu[]): SystemMenu[] {

@@ -94,6 +94,7 @@ CREATE TABLE `system_menu` (
   `permission`  VARCHAR(100) NULL,
   `sort`        INT NOT NULL DEFAULT 0,
   `status`      TINYINT NOT NULL DEFAULT 0,
+  `title`       VARCHAR(50) NULL,
   `type`        TINYINT NOT NULL,
   `visible`     TINYINT NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`)
@@ -283,29 +284,33 @@ VALUES
 
 -- 3.5 菜单（type: 0=目录 1=菜单 2=按钮）
 INSERT INTO `system_menu`
-  (`id`, `name`, `permission`, `type`, `sort`, `parent_id`, `path`, `icon`, `component`, `status`, `visible`, `keep_alive`)
+  (`id`, `name`, `title`, `permission`, `type`, `sort`, `parent_id`, `path`, `icon`, `component`, `status`, `visible`, `keep_alive`)
 VALUES
   -- 顶级目录：系统管理
-  (1,    'System',           '',                     0, 1,  0,   '/system',        'lucide:settings',  '',                              0, 1, 1),
+  (1,    'System',           '系统管理',   '',                     0, 1,  0,   '/system',        'lucide:settings',   '',                              0, 1, 1),
   -- 菜单：用户管理
-  (100,  'SystemUser',       'system:user:list',     1, 1,  1,   '/system/user',   'lucide:user',      '/system/user/list',             0, 1, 1),
-  (101,  'SystemUserCreate', 'system:user:create',   2, 1,  100, '',               '',                 '',                              0, 1, NULL),
-  (102,  'SystemUserUpdate', 'system:user:update',   2, 2,  100, '',               '',                 '',                              0, 1, NULL),
-  (103,  'SystemUserDelete', 'system:user:delete',   2, 3,  100, '',               '',                 '',                              0, 1, NULL),
+  (100,  'SystemUser',       '用户管理',  'system:user:list',     1, 1,  1,   '/system/user',   'lucide:user',       '/system/user/list',             0, 1, 1),
+  (101,  'SystemUserCreate', '新增用户',   'system:user:create',   2, 1,  100, '',               '',                  '',                              0, 1, NULL),
+  (102,  'SystemUserUpdate', '编辑用户',   'system:user:update',   2, 2,  100, '',               '',                  '',                              0, 1, NULL),
+  (103,  'SystemUserDelete', '删除用户',   'system:user:delete',   2, 3,  100, '',               '',                  '',                              0, 1, NULL),
   -- 菜单：角色管理
-  (110,  'SystemRole',       'system:role:list',     1, 2,  1,   '/system/role',   'lucide:user-cog',  '/system/role/list',             0, 1, 1),
-  (111,  'SystemRoleCreate', 'system:role:create',   2, 1,  110, '',               '',                 '',                              0, 1, NULL),
-  (112,  'SystemRoleUpdate', 'system:role:update',   2, 2,  110, '',               '',                 '',                              0, 1, NULL),
-  (113,  'SystemRoleDelete', 'system:role:delete',   2, 3,  110, '',               '',                 '',                              0, 1, NULL),
+  (110,  'SystemRole',       '角色管理',   'system:role:list',     1, 2,  1,   '/system/role',   'lucide:user-cog',   '/system/role/list',             0, 1, 1),
+  (111,  'SystemRoleCreate', '新增角色',   'system:role:create',   2, 1,  110, '',               '',                  '',                              0, 1, NULL),
+  (112,  'SystemRoleUpdate', '编辑角色',   'system:role:update',   2, 2,  110, '',               '',                  '',                              0, 1, NULL),
+  (113,  'SystemRoleDelete', '删除角色',   'system:role:delete',   2, 3,  110, '',               '',                  '',                              0, 1, NULL),
   -- 菜单：菜单管理
-  (120,  'SystemMenu',       'system:menu:list',     1, 3,  1,   '/system/menu',   'lucide:menu',      '/system/menu/list',             0, 1, 1),
-  (121,  'SystemMenuCreate', 'system:menu:create',   2, 1,  120, '',               '',                 '',                              0, 1, NULL),
-  (122,  'SystemMenuUpdate', 'system:menu:update',   2, 2,  120, '',               '',                 '',                              0, 1, NULL),
-  (123,  'SystemMenuDelete', 'system:menu:delete',   2, 3,  120, '',               '',                 '',                              0, 1, NULL),
+  (120,  'SystemMenu',       '菜单管理',   'system:menu:list',     1, 3,  1,   '/system/menu',   'lucide:menu',       '/system/menu/list',             0, 1, 1),
+  (121,  'SystemMenuCreate', '新增菜单',   'system:menu:create',   2, 1,  120, '',               '',                  '',                              0, 1, NULL),
+  (122,  'SystemMenuUpdate', '编辑菜单',   'system:menu:update',   2, 2,  120, '',               '',                  '',                              0, 1, NULL),
+  (123,  'SystemMenuDelete', '删除菜单',   'system:menu:delete',   2, 3,  120, '',               '',                  '',                              0, 1, NULL),
   -- 菜单：部门管理
-  (130,  'SystemDept',       'system:dept:list',     1, 4,  1,   '/system/dept',   'lucide:building',  '/system/dept/list',             0, 1, 1),
+  (130,  'SystemDept',       '部门管理',   'system:dept:list',     1, 4,  1,   '/system/dept',   'lucide:building',   '/system/dept/list',             0, 1, 1),
   -- 菜单：字典管理
-  (140,  'SystemDict',       'system:dict:list',     1, 5,  1,   '/system/dict',   'lucide:book',      '/system/dict/list',             0, 1, 1);
+  (140,  'SystemDict',       '字典管理',   'system:dict:list',     1, 5,  1,   '/system/dict',   'lucide:book',       '/system/dict/list',             0, 1, 1),
+  -- 菜单：参数配置
+  (150,  'SystemConfig',     '参数配置',   'system:config:list',   1, 6,  1,   '/system/config', 'lucide:sliders',    '/system/config/list',           0, 1, 1),
+  -- 菜单：通知公告
+  (160,  'SystemNotice',     '通知公告',   'system:notice:list',   1, 7,  1,   '/system/notice', 'lucide:bell',       '/system/notice/list',           0, 1, 1);
 
 -- 3.6 角色-菜单关联（common 角色仅授予“查看”菜单，不含按钮）
 INSERT INTO `system_role_menu` (`role_id`, `menu_id`) VALUES

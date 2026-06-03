@@ -16,6 +16,8 @@ import { get } from '@vben/utils';
 import { objectOmit } from '@vueuse/core';
 import { Button, Image, Switch, Tag } from 'antdv-next';
 
+import { useVbenForm } from './form';
+
 setupVbenVxeTable({
   configVxeTable: (vxeUI) => {
     vxeUI.setConfig({
@@ -122,6 +124,7 @@ setupVbenVxeTable({
       },
     });
   },
+  useVbenForm,
 });
 
 export const useVbenVxeGrid = <T extends Record<string, any>>(
