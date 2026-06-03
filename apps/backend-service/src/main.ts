@@ -4,6 +4,7 @@ import 'reflect-metadata';
 import {
   GlobalExceptionFilter,
   JwtAuthGuard,
+  MikroORM,
   PermissionGuard,
   setupSwagger,
   TransformInterceptor,
@@ -13,11 +14,16 @@ import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
 
+import {
+  ApiAccessLogInterceptor,
+  OperateLogInterceptor,
+} from './common/interceptors/index.js';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const reflector = app.get(Reflector);
+  const orm = app.get(MikroORM);
   const logger = new Logger('Bootstrap');
 
   app.setGlobalPrefix('api');
@@ -33,6 +39,8 @@ async function bootstrap() {
   app.useGlobalGuards(new JwtAuthGuard(reflector));
   app.useGlobalGuards(new PermissionGuard(reflector));
   app.useGlobalInterceptors(new TransformInterceptor());
+  app.useGlobalInterceptors(new OperateLogInterceptor(reflector, orm as any));
+  app.useGlobalInterceptors(new ApiAccessLogInterceptor(reflector, orm as any));
   app.useGlobalFilters(new GlobalExceptionFilter());
   setupSwagger(app);
 
