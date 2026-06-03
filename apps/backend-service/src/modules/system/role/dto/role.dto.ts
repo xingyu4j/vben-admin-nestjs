@@ -44,6 +44,14 @@ export class CreateRoleDTO {
   @Type(() => Number)
   dataScope?: number;
 
+  @ApiPropertyOptional({
+    description: '自定义数据范围的部门ID列表（dataScope=2时使用）',
+    type: [Number],
+  })
+  @IsArray()
+  @IsOptional()
+  dataScopeDeptIds?: number[];
+
   @ApiPropertyOptional({ description: '菜单ID列表', type: [Number] })
   @IsArray()
   @IsOptional()

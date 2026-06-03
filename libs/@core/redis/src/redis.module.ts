@@ -2,6 +2,8 @@ import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 
+import { CacheManagerService } from './cache-manager.service.js';
+
 @Global()
 @Module({
   providers: [
@@ -16,7 +18,8 @@ import Redis from 'ioredis';
         }),
       inject: [ConfigService],
     },
+    CacheManagerService,
   ],
-  exports: ['REDIS_CLIENT'],
+  exports: ['REDIS_CLIENT', CacheManagerService],
 })
 export class RedisModule {}
