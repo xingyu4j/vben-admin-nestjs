@@ -43,11 +43,11 @@ overrides:
 
 catalog:
   '@ast-grep/napi': ^0.43.0
-  '@aws-sdk/client-s3': ^3.800.0
+  '@aws-sdk/client-s3': ^3.1061.0
   '@changesets/changelog-github': ^0.7.0
   '@changesets/cli': ^2.31.0
   '@changesets/git': ^3.0.4
-  '@clack/prompts': ^1.4.0
+  '@clack/prompts': ^1.5.1
   '@commitlint/cli': ^21.0.1
   '@commitlint/config-conventional': ^21.0.1
   '@ctrl/tinycolor': ^4.2.0
@@ -83,14 +83,14 @@ catalog:
   '@stylistic/stylelint-plugin': ^5.2.0
   '@tailwindcss/typography': ^0.5.19
   '@tailwindcss/vite': ^4.3.0
-  '@tanstack/vue-query': ^5.100.14
+  '@tanstack/vue-query': ^5.101.0
   '@tanstack/vue-store': ^0.11.0
   '@tiptap/core': ^3.23.6
   '@tiptap/extension-document': ^3.23.6
-  '@tiptap/extension-highlight': ^3.23.6
+  '@tiptap/extension-highlight': ^3.25.0
   '@tiptap/extension-image': ^3.23.6
   '@tiptap/extension-link': ^3.23.6
-  '@tiptap/extension-placeholder': ^3.23.6
+  '@tiptap/extension-placeholder': ^3.25.0
   '@tiptap/extension-text-align': ^3.23.6
   '@tiptap/extension-text-style': ^3.23.6
   '@tiptap/extension-underline': ^3.23.6
@@ -114,18 +114,18 @@ catalog:
   '@types/qs': ^6.15.1
   '@types/sortablejs': ^1.15.9
   '@typescript-eslint/eslint-plugin': ^8.60.0
-  '@typescript-eslint/parser': ^8.60.0
+  '@typescript-eslint/parser': ^8.60.1
   '@vee-validate/zod': ^4.15.1
   '@vite-pwa/vitepress': ^1.1.0
   '@vitejs/plugin-vue': ^6.0.7
   '@vitejs/plugin-vue-jsx': ^5.1.5
   '@vue/shared': ^3.5.35
-  '@vue/test-utils': ^2.4.10
+  '@vue/test-utils': ^2.4.11
   '@vueuse/core': ^14.3.0
   '@vueuse/integrations': ^14.3.0
   '@vueuse/motion': ^3.0.3
   ant-design-vue: ^4.2.6
-  antdv-next: ^1.3.1
+  antdv-next: ^1.3.3
   archiver: ^7.0.1
   axios: ^1.16.1
   axios-mock-adapter: ^2.1.0
@@ -160,16 +160,16 @@ catalog:
   eslint-plugin-pnpm: ^1.6.1
   eslint-plugin-unicorn: ^64.0.0
   eslint-plugin-unused-imports: ^4.4.1
-  eslint-plugin-vue: ^10.9.1
+  eslint-plugin-vue: ^10.9.2
   eslint-plugin-yml: ^3.3.2
   execa: ^9.6.1
   find-up: ^8.0.0
   get-port: ^7.2.0
   globals: ^17.6.0
   h3: ^1.15.11
-  happy-dom: ^20.9.0
+  happy-dom: ^20.10.1
   html-minifier-terser: ^7.2.0
-  ioredis: ^5.11.0
+  ioredis: ^5.11.1
   is-ci: ^4.1.0
   json-bigint: ^1.0.0
   jsonwebtoken: ^9.0.3
@@ -181,7 +181,7 @@ catalog:
   nitropack: ^2.13.4
   nprogress: ^0.2.0
   ora: ^9.4.0
-  oxfmt: ^0.52.0
+  oxfmt: ^0.53.0
   oxlint: ^1.67.0
   oxlint-tsgolint: ^0.23.0
   passport: ^0.7.0
@@ -213,7 +213,7 @@ catalog:
   stylelint-config-recommended-vue: ^1.6.1
   stylelint-config-standard: ^40.0.0
   stylelint-order: ^8.1.1
-  stylelint-scss: ^7.1.1
+  stylelint-scss: ^7.2.0
   systeminformation: ^5.25.11
   tailwind-merge: ^3.6.0
   tailwindcss: ^4.3.0
@@ -222,7 +222,7 @@ catalog:
   tippy.js: ^6.3.7
   tsc-alias: ^1.8.17
   tsc-watch: ^7.2.0
-  tsdown: ^0.22.0
+  tsdown: ^0.22.2
   turbo: ^2.9.15
   tw-animate-css: ^1.4.0
   typescript: ^6.0.3
@@ -231,7 +231,7 @@ catalog:
   unplugin-element-plus: ^0.11.2
   unplugin-vue: ^7.2.0
   vee-validate: ^4.15.1
-  vite: 8.0.10
+  vite: 8.0.16
   vite-plugin-compression: ^0.5.1
   vite-plugin-lazy-import: ^1.0.7
   vite-plugin-pwa: ^1.3.0
@@ -246,12 +246,12 @@ catalog:
   vue-router: ^5.0.7
   vue-tippy: ^6.7.1
   vue-tsc: ^3.3.2
-  vxe-pc-ui: ^4.14.24
-  vxe-table: ^4.19.3
+  vxe-pc-ui: ^4.14.29
+  vxe-table: ^4.19.7
   watermark-js-plus: ^1.6.3
   yaml-eslint-parser: ^2.0.0
   zod: ^3.25.76
-  zod-defaults: 0.1.3
+  zod-defaults: 0.2.3
 allowBuilds:
   '@nestjs/core': true
   '@parcel/watcher': true
