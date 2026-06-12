@@ -43,7 +43,7 @@ overrides:
 
 catalog:
   '@ast-grep/napi': ^0.43.0
-  '@aws-sdk/client-s3': ^3.800.0
+  '@aws-sdk/client-s3': ^3.1067.0
   '@changesets/changelog-github': ^0.7.0
   '@changesets/cli': ^2.31.0
   '@changesets/git': ^3.0.4
@@ -85,18 +85,18 @@ catalog:
   '@tailwindcss/vite': ^4.3.0
   '@tanstack/vue-query': ^5.101.0
   '@tanstack/vue-store': ^0.11.0
-  '@tiptap/core': ^3.26.0
-  '@tiptap/extension-document': ^3.26.0
-  '@tiptap/extension-highlight': ^3.26.0
-  '@tiptap/extension-image': ^3.26.0
-  '@tiptap/extension-link': ^3.26.0
-  '@tiptap/extension-placeholder': ^3.26.0
-  '@tiptap/extension-text-align': ^3.26.0
-  '@tiptap/extension-text-style': ^3.26.0
-  '@tiptap/extension-underline': ^3.26.0
-  '@tiptap/pm': ^3.26.0
-  '@tiptap/starter-kit': ^3.26.0
-  '@tiptap/vue-3': ^3.26.0
+  '@tiptap/core': ^3.26.1
+  '@tiptap/extension-document': ^3.26.1
+  '@tiptap/extension-highlight': ^3.26.1
+  '@tiptap/extension-image': ^3.26.1
+  '@tiptap/extension-link': ^3.26.1
+  '@tiptap/extension-placeholder': ^3.26.1
+  '@tiptap/extension-text-align': ^3.26.1
+  '@tiptap/extension-text-style': ^3.26.1
+  '@tiptap/extension-underline': ^3.26.1
+  '@tiptap/pm': ^3.26.1
+  '@tiptap/starter-kit': ^3.26.1
+  '@tiptap/vue-3': ^3.26.1
   '@tsdown/css': ^0.22.2
   '@types/archiver': ^7.0.0
   '@types/bcrypt': ^6.0.0
@@ -119,7 +119,7 @@ catalog:
   '@vite-pwa/vitepress': ^1.1.0
   '@vitejs/plugin-vue': ^6.0.7
   '@vitejs/plugin-vue-jsx': ^5.1.5
-  '@vue/shared': ^3.5.35
+  '@vue/shared': ^3.5.38
   '@vue/test-utils': ^2.4.11
   '@vueuse/core': ^14.3.0
   '@vueuse/integrations': ^14.3.0
@@ -149,8 +149,8 @@ catalog:
   defu: ^6.1.7
   dotenv: ^17.4.2
   echarts: ^6.1.0
-  element-plus: ^2.14.1
-  es-toolkit: ^1.47.0
+  element-plus: ^2.14.2
+  es-toolkit: ^1.47.1
   eslint: ^10.4.1
   eslint-plugin-better-tailwindcss: ^4.5.0
   eslint-plugin-command: ^3.5.2
@@ -181,7 +181,7 @@ catalog:
   nitropack: ^2.13.4
   nprogress: ^0.2.0
   ora: ^9.4.0
-  oxfmt: ^0.53.0
+  oxfmt: ^0.54.0
   oxlint: ^1.68.0
   oxlint-tsgolint: ^0.23.0
   passport: ^0.7.0
@@ -202,7 +202,7 @@ catalog:
   rimraf: ^6.1.3
   rollup-plugin-visualizer: ^7.0.1
   rxjs: ^7.8.2
-  sass: ^1.100.0
+  sass: ^1.101.0
   sass-embedded: ^1.100.0
   secure-ls: ^2.0.0
   sortablejs: ^1.15.7
@@ -231,7 +231,7 @@ catalog:
   unplugin-element-plus: ^0.11.2
   unplugin-vue: ^7.2.0
   vee-validate: ^4.15.1
-  vite: 8.0.10
+  vite: 8.0.16
   vite-plugin-compression: ^0.5.1
   vite-plugin-lazy-import: ^1.0.7
   vite-plugin-pwa: ^1.3.0
@@ -239,7 +239,7 @@ catalog:
   vitepress: ^2.0.0-alpha.17
   vitepress-plugin-group-icons: ^1.7.5
   vitest: ^4.1.8
-  vue: ^3.5.35
+  vue: ^3.5.38
   vue-eslint-parser: ^10.4.1
   vue-i18n: ^11.4.4
   vue-json-pretty: ^2.6.0
@@ -247,11 +247,11 @@ catalog:
   vue-tippy: ^6.7.1
   vue-tsc: ^3.3.3
   vxe-pc-ui: ^4.14.30
-  vxe-table: ^4.19.7
+  vxe-table: ^4.19.13
   watermark-js-plus: ^1.6.3
   yaml-eslint-parser: ^2.0.0
   zod: ^3.25.76
-  zod-defaults: 0.1.3
+  zod-defaults: 0.2.3
 allowBuilds:
   '@nestjs/core': true
   '@parcel/watcher': true
